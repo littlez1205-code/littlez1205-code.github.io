@@ -6,54 +6,104 @@
 <title>ESP32-S3 虚拟键鼠</title>
 <style>
   :root {
+    color-scheme: light;
     --bg: #f6f7f9; --card: #fff; --text: #1d2129; --muted: #6b7280; --line: #e3e6ea;
     --accent: #2563eb; --accent-text: #fff; --key: #f1f3f5; --key-active: #dbe6ff;
     --ok: #16a34a; --err: #dc2626; --warn: #d97706;
   }
   @media (prefers-color-scheme: dark) {
     :root {
+      color-scheme: dark;   /* native controls (sliders, scrollbars, checkboxes, pickers) follow the theme */
       --bg: #15171a; --card: #1e2125; --text: #e6e8eb; --muted: #9aa1ab; --line: #30343a;
       --accent: #4f7cff; --key: #2a2e34; --key-active: #2d3f6b;
     }
   }
   * { box-sizing: border-box; }
+  html { accent-color: var(--accent); scrollbar-color: var(--line) transparent; }
   body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-         background: var(--bg); color: var(--text); }
-  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
-           padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
-  header h1 { font-size: 16px; margin: 0 8px 0 0; }
-  .status { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--muted); }
-  .pill { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+         background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
+
+  /* ---- top bar ---- */
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+           padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0 4px 0 0; white-space: nowrap; }
+  #connFields { display: contents; }
+  #connFields[hidden] { display: none; }
+  .status { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; color: var(--muted); }
+  .pill { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
   .pill.ok { color: var(--ok); border-color: currentColor; }
   .pill.err { color: var(--err); border-color: currentColor; }
   .pill.warn { color: var(--warn); border-color: currentColor; }
   .spacer { flex: 1; }
-  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
-  @media (max-width: 600px) { main { padding: 10px; gap: 10px; } header { padding: 8px 10px; } }
-  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; }
-  .kv dt { color: var(--muted); }
-  .kv dd { margin: 0; word-break: break-all; }
-  code.secret { background: var(--bg); padding: 0 4px; border-radius: 4px; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
-  section.wide { grid-column: 1 / -1; }
-  section h2 { font-size: 14px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
-  section h2 small { font-weight: normal; color: var(--muted); }
-  button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--key);
-           color: var(--text); cursor: pointer; user-select: none; }
+  body:not(.connected) #stUsb, body:not(.connected) #stCaps, body:not(.connected) #stLat { display: none; }
+  @media (max-width: 600px) {
+    header { padding: 8px 10px; }
+    header h1 { display: none; }
+    #connKind { max-width: 104px; }
+    #wsHost { flex: 1; min-width: 0; width: 0; }
+    #wsPin { width: 64px; }
+    header button { padding: 6px 10px; }
+    .status { order: 10; flex: 1; }
+    body:not(.connected) #btnStop { order: 11; }      /* next to "未连接" instead of a row of its own */
+    body.connected .status { width: 100%; flex: none; }
+    .status { gap: 4px; }
+    .pill { padding: 0 6px; font-size: 11px; }
+  }
+
+  /* ---- cards ---- */
+  /* columns, not a grid: a collapsed card doesn't leave a hole next to a tall one */
+  main { columns: 460px 3; column-gap: 14px; padding: 14px 16px 40px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 600px) { main { padding: 10px 10px 40px; } }
+  details.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-width: 0;
+                 break-inside: avoid; margin: 0 0 14px; }
+  @media (max-width: 600px) { details.card { margin-bottom: 10px; } }
+  details.card > summary { padding: 12px 16px; font-size: 15px; font-weight: 600; }
+  details.card > .body { padding: 0 16px 16px; }
+  summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid var(--muted);
+                   border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+  details[open] > summary::after { transform: rotate(-135deg); }
+  summary small { font-weight: normal; color: var(--muted); font-size: 12px; }
+  details.sub { border-top: 1px solid var(--line); margin-top: 12px; }
+  details.sub > summary { padding: 10px 0 2px; font-weight: 600; }
+  details.sub[open] > summary { padding-bottom: 6px; }
+
+  /* ---- controls ---- */
+  button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--key);
+           color: var(--text); cursor: pointer; user-select: none; touch-action: manipulation; }
   button:hover { border-color: var(--accent); }
   button:disabled { opacity: .45; cursor: not-allowed; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
   button.danger { background: var(--err); border-color: var(--err); color: #fff; }
   button.on { background: var(--key-active); border-color: var(--accent); }
   input, textarea, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
-                            border-radius: 6px; padding: 5px 8px; }
+                            border-radius: 8px; padding: 6px 8px; }
+  input[type=range] { padding: 0; border: 0; background: transparent; }
   textarea { width: 100%; resize: vertical; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
-  input[type=number] { width: 80px; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-  .hint { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
-  .grid-btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+  input[type=number] { width: 76px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+  .label { color: var(--muted); font-size: 12px; margin: 12px 0 6px; }
+  .grid-btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+  .grid-btns.keys { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+  .grid-btns button { padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (pointer: coarse) { .grid-btns button { min-height: 40px; } }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; word-break: break-all; }
+  code.secret { background: var(--bg); padding: 0 4px; border-radius: 4px; }
 
-  /* virtual keyboard */
+  /* ---- touchpad ---- */
+  #pad { height: 240px; border-radius: 12px; background: var(--bg); border: 1px dashed var(--line); touch-action: none;
+         display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted);
+         font-size: 12px; user-select: none; -webkit-user-select: none; padding: 12px; }
+  #pad.active { border-color: var(--accent); }
+  @media (max-width: 600px) { #pad { height: 46vh; min-height: 220px; } }
+  .pad-btns { display: grid; grid-template-columns: 2fr 1fr 2fr 1.4fr; gap: 6px; margin-top: 8px; }
+  .pad-btns button { height: 44px; padding: 0 4px; white-space: nowrap; }
+
+  /* ---- full keyboard ---- */
   .kbd { display: flex; flex-direction: column; gap: 5px; overflow-x: auto; padding-bottom: 4px; }
   .kbd-row { display: flex; gap: 5px; }
   .kbd button { height: 38px; padding: 0 4px; font-size: 12px; flex: 0 0 auto; }
@@ -61,14 +111,8 @@
   .kbd-side { display: grid; grid-template-columns: repeat(3, 44px); gap: 5px; align-content: start; }
   .kbd-side button { height: 38px; padding: 0; font-size: 12px; }
 
-  /* mouse */
-  .mouse { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
-  .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 4px; }
-  .dpad button { padding: 0; font-size: 16px; touch-action: none; }
-  .dpad .center { font-size: 11px; }
-
-  #log { height: 220px; overflow-y: auto; font: 12px/1.45 ui-monospace, Consolas, monospace; background: var(--bg);
-         border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; white-space: pre-wrap; word-break: break-all; }
+  #log { height: 200px; overflow-y: auto; font: 12px/1.45 ui-monospace, Consolas, monospace; background: var(--bg);
+         border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; white-space: pre-wrap; word-break: break-all; }
   #log .tx { color: var(--accent); }
   #log .ok { color: var(--ok); }
   #log .err { color: var(--err); }
@@ -79,9 +123,9 @@
                background: rgba(0,0,0,.55); color: #fff; z-index: 20; text-align: center; }
   #countdown.show { display: flex; }
   #countdown .num { font-size: 120px; font-weight: 700; line-height: 1; }
-  #nosupport { display: none; background: var(--err); color: #fff; padding: 10px 20px; }
-  .swatches { display: inline-flex; gap: 6px; }
-  .swatches button { width: 24px; height: 24px; padding: 0; border-radius: 50%; }
+  #nosupport { display: none; background: var(--err); color: #fff; padding: 10px 16px; }
+  .swatches { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .swatches button { width: 26px; height: 26px; padding: 0; border-radius: 50%; }
 </style>
 </head>
 <body>
@@ -90,76 +134,46 @@
 
 <header>
   <h1>ESP32-S3 虚拟键鼠</h1>
-  <select id="connKind" title="连接方式">
-    <option value="serial">USB 串口</option>
-    <option value="ws">网络</option>
-    <option value="ble">蓝牙</option>
-  </select>
-  <input id="wsHost" placeholder="vkm.local" size="13" title="板子的地址：vkm.local、路由器分配的 IP，或热点下的 192.168.4.1">
-  <input id="wsPin" type="password" placeholder="PIN" size="7" title="连接 PIN，用 USB 连接后可以在 WiFi 面板里查看">
+  <span id="connFields">
+    <select id="connKind" title="连接方式">
+      <option value="serial">USB 串口</option>
+      <option value="ws">网络</option>
+      <option value="ble">蓝牙</option>
+    </select>
+    <input id="wsHost" placeholder="vkm.local" size="13" title="板子的地址：vkm.local、路由器分配的 IP，或热点下的 192.168.4.1">
+    <input id="wsPin" type="password" placeholder="PIN" size="6" inputmode="numeric" title="连接 PIN，用 USB 连接后可以在「设置 → WiFi」里查看">
+  </span>
   <button id="btnConnect" class="primary">连接设备</button>
+  <div class="spacer"></div>
+  <button id="btnStop" class="danger" title="立即打断正在执行的动作并松开所有按键（页面内按 Esc 也可以）">紧急停止</button>
   <div class="status">
     <span id="stConn" class="pill">未连接</span>
     <span id="stUsb" class="pill" title="原生 USB 口和被控电脑的连接状态（键鼠信号只通过 USB 发给电脑）">USB：—</span>
     <span id="stCaps" class="pill" title="被控电脑的 CapsLock 状态">Caps：—</span>
     <span id="stLat" class="pill" title="ping 往返延迟">延迟：—</span>
   </div>
-  <div class="spacer"></div>
-  <label title="点击按钮后等几秒再执行，留出时间切换到目标窗口。控制另一台电脑时可以设为 0">
-    执行前倒计时 <input id="delaySec" type="number" min="0" max="10" value="3"> 秒
-  </label>
-  <button id="btnStop" class="danger" title="立即打断正在执行的动作并松开所有按键（页面内按 Esc 也可以）">紧急停止</button>
 </header>
 
 <main>
-  <section>
-    <h2>文本输入 <small>美式键盘布局，仅限英文字符</small></h2>
-    <textarea id="txt" rows="5" placeholder="要输入的文本，可以换行"></textarea>
-    <div class="row">
-      <button id="btnText" class="primary">发送文本</button>
-      <label><input id="txtEnter" type="checkbox"> 末尾加回车</label>
-    </div>
-    <p class="hint">中文请先把被控电脑的输入法切到中文，再输入拼音。如果开着 CapsLock，大小写会自动纠正。</p>
-  </section>
-
-  <section>
-    <h2>快捷键</h2>
-    <div class="grid-btns" id="shortcuts"></div>
-    <div class="row">
-      <input id="combo" placeholder="自定义，例如 ctrl+shift+esc" style="flex:1; min-width: 180px">
-      <button id="btnCombo" class="primary">发送</button>
-    </div>
-    <p class="hint">多个组合键用空格分隔，会依次敲击，例如 <code>ctrl+a ctrl+c</code>。键名见 docs/protocol.md。</p>
-  </section>
-
-  <section class="wide">
-    <h2>虚拟键盘 <small>修饰键点一下会保持按下，再点一个普通键就会一起发送</small></h2>
-    <div class="kbd-wrap">
-      <div class="kbd" id="kbd"></div>
-      <div class="kbd-side" id="kbdSide"></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>鼠标</h2>
-    <div class="mouse">
-      <div>
-        <div class="dpad" id="dpad">
-          <button data-d="-1,-1">↖</button><button data-d="0,-1">↑</button><button data-d="1,-1">↗</button>
-          <button data-d="-1,0">←</button><button class="center" id="btnCenter" title="移动到屏幕中央">中心</button><button data-d="1,0">→</button>
-          <button data-d="-1,1">↙</button><button data-d="0,1">↓</button><button data-d="1,1">↘</button>
-        </div>
-        <div class="row">步长 <input id="step" type="number" min="1" max="127" value="10"></div>
+  <details class="card" data-k="mouse" open>
+    <summary>🖱 鼠标</summary>
+    <div class="body">
+      <div id="pad">单指滑动移动鼠标 · 轻点 = 左键 · 双指轻点 = 右键 · 双指上下滑 = 滚轮</div>
+      <div class="pad-btns">
+        <button data-click="left 1">左键</button>
+        <button data-click="middle 1">中键</button>
+        <button data-click="right 1">右键</button>
+        <button id="btnDrag" title="按住左键（拖动用），再点一次松开">按住</button>
       </div>
-      <div>
-        <div class="grid-btns">
-          <button data-click="left 1">左键单击</button>
+      <div class="row">
+        灵敏度 <input id="padSens" type="range" min="0.5" max="4" step="0.25" value="1.5" style="flex:1">
+        <span id="padSensVal" style="width:36px">1.5</span>
+      </div>
+      <details class="sub" data-k="mouse-precise">
+        <summary>精确定位 <small>双击、相对移动、按屏幕位置定位</small></summary>
+        <div class="row" style="margin-top:4px">
           <button data-click="left 2">左键双击</button>
-          <button data-click="right 1">右键单击</button>
-          <button data-click="middle 1">中键单击</button>
-          <button id="btnDrag" title="按住左键；再点一次松开">按住左键</button>
-          <button data-scroll="3">滚轮 ↑</button>
-          <button data-scroll="-3">滚轮 ↓</button>
+          <button id="btnCenter" title="移动到屏幕中央">移到屏幕中央</button>
         </div>
         <div class="row">
           相对移动 <input id="mvX" type="number" value="100"> <input id="mvY" type="number" value="0">
@@ -174,104 +188,137 @@
         <div class="row" id="resRow" hidden>
           屏幕分辨率 <input id="resW" type="number" style="width:90px"> × <input id="resH" type="number" style="width:90px">
         </div>
+        <p class="hint">按钮类点击会先走倒计时（在「设置」里改），触控板不受影响。绝对定位在多显示器下按整个桌面计算。</p>
+      </details>
+    </div>
+  </details>
+
+  <details class="card" data-k="keyboard" open>
+    <summary>⌨ 键盘</summary>
+    <div class="body">
+      <textarea id="txt" rows="3" placeholder="要输入的文字（英文、数字、符号），可以换行"></textarea>
+      <div class="row" style="margin-top:6px">
+        <button id="btnText" class="primary">发送文字</button>
+        <label><input id="txtEnter" type="checkbox"> 末尾加回车</label>
       </div>
+      <div class="label">常用键</div>
+      <div class="grid-btns keys" id="quickKeys"></div>
+      <div class="label">快捷键</div>
+      <div class="grid-btns" id="shortcuts"></div>
+      <div class="row">
+        <input id="combo" placeholder="自定义组合键，例如 ctrl+shift+esc" style="flex:1; min-width: 160px">
+        <button id="btnCombo" class="primary">发送</button>
+      </div>
+      <div class="label">多媒体</div>
+      <div class="grid-btns">
+        <button data-media="volup">音量 +</button>
+        <button data-media="voldown">音量 −</button>
+        <button data-media="mute">静音</button>
+        <button data-media="play">播放/暂停</button>
+        <button data-media="prev">上一曲</button>
+        <button data-media="next">下一曲</button>
+      </div>
+      <details class="sub" data-k="keyboard-full">
+        <summary>完整键盘 <small>修饰键点一下保持按下，再点普通键一起发送</small></summary>
+        <div class="kbd-wrap">
+          <div class="kbd" id="kbd"></div>
+          <div class="kbd-side" id="kbdSide"></div>
+        </div>
+      </details>
+      <p class="hint">只能直接输入英文字符。要输入中文，先把被控电脑的输入法切到中文，再发送拼音。</p>
     </div>
-    <p class="hint">控制本机时，点击类按钮会受倒计时影响，方便你先把鼠标挪到目标位置。绝对定位在多显示器下是按整个桌面计算的。</p>
-  </section>
+  </details>
 
-  <section>
-    <h2>多媒体</h2>
-    <div class="grid-btns">
-      <button data-media="volup">音量 +</button>
-      <button data-media="voldown">音量 −</button>
-      <button data-media="mute">静音</button>
-      <button data-media="play">播放/暂停</button>
-      <button data-media="prev">上一曲</button>
-      <button data-media="next">下一曲</button>
-      <button data-media="calc">计算器</button>
-      <button data-media="browser">浏览器</button>
-    </div>
-  </section>
-
-  <section>
-    <h2>板载大灯 <small>RGB，设置掉电保存</small></h2>
-    <div class="row" style="margin-top:0">
-      <button id="ledAuto">自动（状态灯）</button>
-      <button id="ledOff">关闭</button>
-      <span id="ledMode" class="hint" style="margin:0"></span>
-    </div>
-    <div class="row">
-      固定颜色 <input id="ledColor" type="color" value="#ff8800" style="width:48px; height:30px; padding:2px">
-      <button id="ledApply">应用</button>
-      <span class="swatches" id="ledSwatches"></span>
-    </div>
-    <div class="row">
-      亮度 <input id="ledBright" type="range" min="0" max="100" value="30" style="flex:1">
-      <span id="ledBrightVal" style="width:40px">30%</span>
-    </div>
-    <p class="hint">自动模式：<b style="color:#e33">红色闪烁</b> 未被电脑识别 ·
-      <b style="color:#2a2">绿色呼吸</b> 已被电脑识别 · <b style="color:#36f">蓝色呼吸</b> 有控制端连着（串口、网络或蓝牙） ·
-      <b style="color:#d80">橙色暗呼吸</b> 电脑休眠或 USB 线已拔出；执行指令闪白，出错闪红，紧急停止闪紫。</p>
-  </section>
-
-  <section>
-    <h2>脚本 <small>每行一条指令，格式同串口协议</small></h2>
-    <textarea id="script" rows="9">ping
+  <details class="card" data-k="script">
+    <summary>📜 脚本与控制台</summary>
+    <div class="body">
+      <textarea id="script" rows="7">ping
 key win+r
 wait 600
 text notepad\n
 wait 1200
 text Hello from ESP32-S3!\n</textarea>
-    <div class="row">
-      <button id="btnRun" class="primary">运行</button>
-      重复 <input id="loops" type="number" min="1" max="9999" value="1"> 次
-      <span id="scriptState" class="hint" style="margin:0"></span>
+      <div class="row" style="margin-top:6px">
+        <button id="btnRun" class="primary">运行脚本</button>
+        重复 <input id="loops" type="number" min="1" max="9999" value="1"> 次
+        <span id="scriptState" class="hint" style="margin:0"></span>
+      </div>
+      <p class="hint">每行一条指令，格式见 docs/protocol.md。示例会在 Windows 上打开记事本并输入一行字。</p>
+      <div class="label">控制台</div>
+      <div id="log"></div>
+      <div class="row">
+        <input id="raw" placeholder="直接发送一条指令，例如 info" style="flex:1; min-width: 160px">
+        <button id="btnRaw">发送</button>
+        <button id="btnClear">清空</button>
+      </div>
     </div>
-    <p class="hint">示例脚本会在 Windows 上打开记事本并输入一行字。Linux / macOS 请把第二行换成你那边打开程序的快捷键。</p>
-  </section>
+  </details>
 
-  <section>
-    <h2>WiFi <small>修改设置需要用 USB 串口或 COM 口连接</small></h2>
-    <dl class="kv" id="wifiInfo"><dt>状态</dt><dd>未连接设备</dd></dl>
-    <div class="row">
-      连接路由器
-      <input id="staSsid" placeholder="WiFi 名称" style="width:140px">
-      <input id="staPass" type="password" placeholder="密码" style="width:120px">
-      <button id="btnSta" class="primary">连接</button>
-      <button id="btnStaOff">忘记</button>
-    </div>
-    <div class="row">
-      自带热点 <button id="btnApOn">开启</button><button id="btnApOff">关闭</button>
-      <input id="apPass" placeholder="新热点密码（8-63 位）" style="width:160px">
-      <button id="btnApPass">修改</button>
-    </div>
-    <div class="row">
-      连接 PIN <input id="newPin" placeholder="4-12 位数字" inputmode="numeric" style="width:110px">
-      <button id="btnPin">修改</button>
-    </div>
-    <p class="hint">手机或另一台电脑连上热点（或同一个路由器）后，浏览器打开上面的访问地址，连接方式选「网络」，输入 PIN 即可。只支持 2.4GHz WiFi。</p>
-  </section>
+  <details class="card" data-k="settings">
+    <summary>⚙ 设置</summary>
+    <div class="body">
+      <div class="row" style="margin-top:0">
+        <label title="点击按钮后等几秒再执行，留出时间切换到目标窗口。控制另一台电脑时设为 0">
+          执行前倒计时 <input id="delaySec" type="number" min="0" max="10" value="3"> 秒
+        </label>
+      </div>
+      <p class="hint">控制本机时，倒计时留给你切换到目标窗口；控制另一台电脑时设为 0。</p>
 
-  <section>
-    <h2>蓝牙 <small>手机通过蓝牙给板子发指令，不需要 WiFi</small></h2>
-    <dl class="kv" id="bleInfo"><dt>状态</dt><dd>未连接设备</dd></dl>
-    <div class="row">
-      <button id="btnBleOn">开启蓝牙</button>
-      <button id="btnBleOff">关闭蓝牙</button>
-      <button id="btnForget">清除所有配对</button>
-    </div>
-    <p class="hint">用法：安卓手机用 Chrome 打开 https://littlez1205-code.github.io/vkm/ ，连接方式选「蓝牙」，输入 PIN，点「连接设备」，在弹出的列表里选上面的蓝牙名称。第一次连接时手机会弹出配对确认，点「配对」即可。离板子 10 米以内有效，同一时间只连一台手机。开关蓝牙、清除配对只能通过 USB 串口或 COM 口操作。</p>
-  </section>
+      <details class="sub" data-k="set-wifi">
+        <summary>WiFi <small>修改需用 USB 串口或 COM 口连接</small></summary>
+        <dl class="kv" id="wifiInfo"><dt>状态</dt><dd>未连接设备</dd></dl>
+        <div class="row">
+          连接路由器
+          <input id="staSsid" placeholder="WiFi 名称" style="width:140px">
+          <input id="staPass" type="password" placeholder="密码" style="width:120px">
+          <button id="btnSta" class="primary">连接</button>
+          <button id="btnStaOff">忘记</button>
+        </div>
+        <div class="row">
+          自带热点 <button id="btnApOn">开启</button><button id="btnApOff">关闭</button>
+          <input id="apPass" placeholder="新热点密码（8-63 位）" style="width:160px">
+          <button id="btnApPass">修改</button>
+        </div>
+        <div class="row">
+          连接 PIN <input id="newPin" placeholder="4-12 位数字" inputmode="numeric" style="width:110px">
+          <button id="btnPin">修改</button>
+        </div>
+        <p class="hint">连上热点（或同一个路由器）后，浏览器打开上面的访问地址，连接方式选「网络」，输入 PIN。只支持 2.4GHz WiFi。</p>
+      </details>
 
-  <section class="wide">
-    <h2>控制台</h2>
-    <div id="log"></div>
-    <div class="row">
-      <input id="raw" placeholder="直接发送指令，例如 info、move 50 0、key ctrl+c" style="flex:1">
-      <button id="btnRaw">发送</button>
-      <button id="btnClear">清空</button>
+      <details class="sub" data-k="set-ble">
+        <summary>蓝牙 <small>手机通过蓝牙发指令</small></summary>
+        <dl class="kv" id="bleInfo"><dt>状态</dt><dd>未连接设备</dd></dl>
+        <div class="row">
+          <button id="btnBleOn">开启蓝牙</button>
+          <button id="btnBleOff">关闭蓝牙</button>
+          <button id="btnForget">清除所有配对</button>
+        </div>
+        <p class="hint">安卓手机用 Chrome 打开 https://littlez1205-code.github.io/vkm/ ，连接方式选「蓝牙」，输入 PIN，在列表里选上面的蓝牙名称；第一次会弹出配对确认。10 米内有效，同时只连一台。开关蓝牙、清除配对只能通过 USB 串口或 COM 口操作。</p>
+      </details>
+
+      <details class="sub" data-k="set-led">
+        <summary>板载灯 <small>RGB，设置掉电保存</small></summary>
+        <div class="row" style="margin-top:4px">
+          <button id="ledAuto">自动（状态灯）</button>
+          <button id="ledOff">关闭</button>
+          <span id="ledMode" class="hint" style="margin:0"></span>
+        </div>
+        <div class="row">
+          固定颜色 <input id="ledColor" type="color" value="#ff8800" style="width:48px; height:32px; padding:2px">
+          <button id="ledApply">应用</button>
+          <span class="swatches" id="ledSwatches"></span>
+        </div>
+        <div class="row">
+          亮度 <input id="ledBright" type="range" min="0" max="100" value="30" style="flex:1">
+          <span id="ledBrightVal" style="width:40px">30%</span>
+        </div>
+        <p class="hint">自动模式：<b style="color:#e33">红色闪烁</b> 未被电脑识别 ·
+          <b style="color:#2a2">绿色呼吸</b> 已被电脑识别 · <b style="color:#36f">蓝色呼吸</b> 有控制端连着 ·
+          <b style="color:#d80">橙色暗呼吸</b> 电脑休眠或 USB 线已拔出；执行指令闪白，出错闪红，紧急停止闪紫。</p>
+      </details>
     </div>
-  </section>
+  </details>
 </main>
 
 <div id="countdown"><div class="num" id="cdNum">3</div><p>请切换到目标窗口…（Esc 取消）</p></div>
@@ -378,7 +425,8 @@ async function stop() {
   dev.epoch++;
   cancelCountdown();
   script.abort = true;
-  if (dragging) { dragging = false; $('btnDrag').classList.remove('on'); }
+  if (dragging) { dragging = false; $('btnDrag').classList.remove('on'); $('btnDrag').textContent = '按住'; }
+  acc.dx = acc.dy = acc.wheel = 0;   // drop touchpad movement not sent yet
   if (!dev.connected) return;
   log('sys', '> stop');
   const entry = { cmd: 'stop', quiet: true, resolve: () => {}, reject: () => {} };
@@ -437,7 +485,7 @@ async function afterConnect() {
 async function connectWs() {
   const host = $('wsHost').value.trim() || 'vkm.local';
   const pin = $('wsPin').value.trim();
-  if (!pin) { log('err', '请输入 PIN（用 USB 连接后可在 WiFi 面板查看）'); $('wsPin').focus(); return; }
+  if (!pin) { log('err', '请输入 PIN（用 USB 连接后在「设置 → WiFi」里查看）'); $('wsPin').focus(); return; }
   store.vkmHost = host;
   store.vkmPin = pin;
 
@@ -482,7 +530,7 @@ function lineSplitter() {
 
 async function connectBle() {
   const pin = $('wsPin').value.trim();
-  if (!pin) { log('err', '请输入 PIN（用 USB 连接后可在 WiFi 面板查看）'); $('wsPin').focus(); return; }
+  if (!pin) { log('err', '请输入 PIN（用 USB 连接后在「设置 → WiFi」里查看）'); $('wsPin').focus(); return; }
   store.vkmPin = pin;
 
   const bt = await navigator.bluetooth.requestDevice({
@@ -591,7 +639,9 @@ function pill(id, text, cls) {
 function setConn(on, label) {
   $('btnConnect').textContent = on ? '断开' : '连接设备';
   $('btnConnect').classList.toggle('primary', !on);
-  pill('stConn', on ? '已连接 · ' + label : '未连接', on ? 'ok' : '');
+  pill('stConn', on ? label : '未连接', on ? 'ok' : '');   // green = connected
+  $('connFields').hidden = on;   // address / PIN only matter while connecting
+  document.body.classList.toggle('connected', on);
   if (!on) { pill('stUsb', 'USB：—'); pill('stCaps', 'Caps：—'); pill('stLat', '延迟：—'); }
 }
 
@@ -603,7 +653,7 @@ async function refreshInfo() {
     pill('stLat', '延迟：' + (performance.now() - t0).toFixed(1) + ' ms');
     const r = await send('info', { quiet: true });
     const kv = Object.fromEntries(r.split(' ').filter((s) => s.includes('=')).map((s) => s.split('=')));
-    const USB = { on: ['USB：已连接电脑', 'ok'], suspended: ['USB：电脑休眠或已拔出', 'warn'],
+    const USB = { on: ['USB：已连电脑', 'ok'], suspended: ['USB：电脑休眠或已拔出', 'warn'],
                   off: ['USB：没有连电脑', 'warn'] };
     pill('stUsb', ...(USB[kv.usbst] || USB.off));
     pill('stCaps', 'Caps：' + (kv.caps === '1' ? '开' : '关'), kv.caps === '1' ? 'warn' : '');
@@ -810,7 +860,7 @@ const SHORTCUTS = [
   ['复制', 'ctrl+c'], ['粘贴', 'ctrl+v'], ['剪切', 'ctrl+x'], ['全选', 'ctrl+a'],
   ['撤销', 'ctrl+z'], ['保存', 'ctrl+s'], ['切换窗口', 'alt+tab'], ['关闭窗口', 'alt+f4'],
   ['显示桌面', 'win+d'], ['运行', 'win+r'], ['锁屏', 'win+l'], ['任务管理器', 'ctrl+shift+esc'],
-  ['截图', 'win+shift+s'], ['开始菜单', 'win'], ['回车', 'enter'], ['Esc', 'esc'],
+  ['截图', 'win+shift+s'], ['开始菜单', 'win'],
 ];
 for (const [label, combo] of SHORTCUTS) {
   const b = document.createElement('button');
@@ -818,6 +868,17 @@ for (const [label, combo] of SHORTCUTS) {
   b.title = combo;
   b.onclick = () => act('key ' + combo, { focus: true });
   $('shortcuts').appendChild(b);
+}
+const QUICK_KEYS = [
+  ['Esc', 'esc'], ['Tab', 'tab'], ['⌫', 'backspace'], ['Del', 'delete'], ['回车', 'enter'], ['空格', 'space'],
+  ['←', 'left'], ['↑', 'up'], ['↓', 'down'], ['→', 'right'], ['Home', 'home'], ['End', 'end'],
+];
+for (const [label, key] of QUICK_KEYS) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.title = key;
+  b.onclick = () => act('key ' + key, { focus: true });
+  $('quickKeys').appendChild(b);
 }
 $('btnCombo').onclick = () => { const c = $('combo').value.trim(); if (c) act('key ' + c, { focus: true }); };
 $('combo').onkeydown = (e) => { if (e.key === 'Enter') $('btnCombo').click(); };
@@ -880,35 +941,81 @@ for (const [l, n] of SIDE) {
   $('kbdSide').appendChild(keyButton(l, n, 0));
 }
 
-/* ================= mouse ================= */
+/* ================= mouse: touchpad ================= */
 
 let dragging = false;
 
-document.querySelectorAll('#dpad [data-d]').forEach((b) => {
-  let timer = null;
-  const [dx, dy] = b.dataset.d.split(',').map(Number);
-  const tick = () => {
-    if (!dev.connected || dev.inflight.length) return;  // skip while busy instead of queueing up
-    const s = Math.max(1, Math.min(127, +$('step').value || 10));
-    send(`move ${dx * s} ${dy * s}`, { quiet: true }).catch(() => {});
-  };
-  b.addEventListener('pointerdown', (e) => {
-    b.setPointerCapture(e.pointerId);
-    tick();
-    timer = setInterval(tick, 30);
-  });
-  const end = () => { clearInterval(timer); timer = null; };
-  b.addEventListener('pointerup', end);
-  b.addEventListener('pointercancel', end);
+// Finger movement is accumulated and sent as one "move" per round trip, so a slow link
+// (Bluetooth ~45 ms per command) never builds up a queue: the cursor lags at most one reply.
+const pad = $('pad');
+const ptrs = new Map();       // pointerId -> last {x, y}
+const acc = { dx: 0, dy: 0, wheel: 0 };
+let gesture = null;           // {t, max, travel} for tap detection
+let padBusy = false;
+
+const padSens = () => +$('padSens').value || 1.5;
+$('padSens').value = store.vkmPadSens || 1.5;
+$('padSensVal').textContent = $('padSens').value;
+$('padSens').oninput = () => { $('padSensVal').textContent = $('padSens').value; store.vkmPadSens = $('padSens').value; };
+
+function padPump() {
+  if (padBusy || !dev.connected) return;
+  const dx = Math.trunc(acc.dx), dy = Math.trunc(acc.dy);
+  let cmd = null;
+  if (dx || dy) {
+    acc.dx -= dx; acc.dy -= dy;
+    cmd = `move ${dx} ${dy}`;
+  } else if (Math.trunc(acc.wheel)) {
+    const w = Math.max(-10, Math.min(10, Math.trunc(acc.wheel)));
+    acc.wheel -= w;
+    cmd = `scroll ${w}`;
+  }
+  if (!cmd) return;
+  padBusy = true;
+  send(cmd, { quiet: true }).catch(() => {}).finally(() => { padBusy = false; padPump(); });
+}
+
+pad.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  try { pad.setPointerCapture(e.pointerId); } catch {}   // keep tracking even if capture is refused
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) gesture = { t: performance.now(), max: 1, travel: 0 };
+  else if (gesture) gesture.max = Math.max(gesture.max, ptrs.size);
+  pad.classList.add('active');
 });
+pad.addEventListener('pointermove', (e) => {
+  const p = ptrs.get(e.pointerId);
+  if (!p) return;                       // a mouse hovering without a button pressed
+  const mx = e.clientX - p.x, my = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (gesture) gesture.travel += Math.abs(mx) + Math.abs(my);
+  if (ptrs.size === 1) {
+    const k = padSens() * (1 + Math.min(Math.hypot(mx, my), 40) / 20);   // faster swipe goes further
+    acc.dx += mx * k;
+    acc.dy += my * k;
+  } else if (ptrs.size === 2) {
+    acc.wheel += my / 2 / 18;            // both fingers report; ~18 px per wheel step, natural direction
+  }
+  padPump();
+});
+function padRelease(e, cancelled) {
+  if (!ptrs.delete(e.pointerId)) return;
+  if (ptrs.size) return;
+  pad.classList.remove('active');
+  const g = gesture;
+  gesture = null;
+  if (!cancelled && g && performance.now() - g.t < 250 && g.travel < 12 * g.max) {
+    act(g.max >= 2 ? 'click right' : 'click left');
+  }
+}
+pad.addEventListener('pointerup', (e) => padRelease(e, false));
+pad.addEventListener('pointercancel', (e) => padRelease(e, true));
+pad.addEventListener('contextmenu', (e) => e.preventDefault());
 
 $('btnCenter').onclick = () => act('moveto 16384 16384');
 
 document.querySelectorAll('[data-click]').forEach((b) => {
   b.onclick = () => act('click ' + b.dataset.click, { focus: true });
-});
-document.querySelectorAll('[data-scroll]').forEach((b) => {
-  b.onclick = () => act('scroll ' + b.dataset.scroll);
 });
 $('btnDrag').onclick = async () => {
   if (!dragging) {
@@ -919,7 +1026,7 @@ $('btnDrag').onclick = async () => {
     dragging = false;
   }
   $('btnDrag').classList.toggle('on', dragging);
-  $('btnDrag').textContent = dragging ? '松开左键' : '按住左键';
+  $('btnDrag').textContent = dragging ? '松开' : '按住';
 };
 $('btnMove').onclick = () => act(`move ${+$('mvX').value | 0} ${+$('mvY').value | 0}`);
 
@@ -1020,6 +1127,18 @@ $('btnRun').onclick = async () => {
   script.running = false;
   $('btnRun').textContent = '运行';
 };
+
+/* ================= collapsible cards ================= */
+
+// Remember which cards/sub-sections the user opened.
+{
+  let open = {};
+  try { open = JSON.parse(store.vkmOpen || '{}'); } catch {}
+  document.querySelectorAll('details[data-k]').forEach((d) => {
+    if (d.dataset.k in open) d.open = open[d.dataset.k];
+    d.addEventListener('toggle', () => { open[d.dataset.k] = d.open; store.vkmOpen = JSON.stringify(open); });
+  });
+}
 
 /* ================= console & globals ================= */
 
