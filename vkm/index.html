@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32-S3 虚拟键鼠</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d2129; --muted: #6b7280; --line: #e3e6ea;
+    --accent: #2563eb; --accent-text: #fff; --key: #f1f3f5; --key-active: #dbe6ff;
+    --ok: #16a34a; --err: #dc2626; --warn: #d97706;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171a; --card: #1e2125; --text: #e6e8eb; --muted: #9aa1ab; --line: #30343a;
+      --accent: #4f7cff; --key: #2a2e34; --key-active: #2d3f6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+           padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .status { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--muted); }
+  .pill { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+  .pill.ok { color: var(--ok); border-color: currentColor; }
+  .pill.err { color: var(--err); border-color: currentColor; }
+  .pill.warn { color: var(--warn); border-color: currentColor; }
+  .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 600px) { main { padding: 10px; gap: 10px; } header { padding: 8px 10px; } }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; word-break: break-all; }
+  code.secret { background: var(--bg); padding: 0 4px; border-radius: 4px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  section.wide { grid-column: 1 / -1; }
+  section h2 { font-size: 14px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  section h2 small { font-weight: normal; color: var(--muted); }
+  button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--key);
+           color: var(--text); cursor: pointer; user-select: none; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button.danger { background: var(--err); border-color: var(--err); color: #fff; }
+  button.on { background: var(--key-active); border-color: var(--accent); }
+  input, textarea, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+                            border-radius: 6px; padding: 5px 8px; }
+  textarea { width: 100%; resize: vertical; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  input[type=number] { width: 80px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+  .grid-btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+
+  /* virtual keyboard */
+  .kbd { display: flex; flex-direction: column; gap: 5px; overflow-x: auto; padding-bottom: 4px; }
+  .kbd-row { display: flex; gap: 5px; }
+  .kbd button { height: 38px; padding: 0 4px; font-size: 12px; flex: 0 0 auto; }
+  .kbd-wrap { display: flex; gap: 18px; flex-wrap: wrap; }
+  .kbd-side { display: grid; grid-template-columns: repeat(3, 44px); gap: 5px; align-content: start; }
+  .kbd-side button { height: 38px; padding: 0; font-size: 12px; }
+
+  /* mouse */
+  .mouse { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 4px; }
+  .dpad button { padding: 0; font-size: 16px; touch-action: none; }
+  .dpad .center { font-size: 11px; }
+
+  #log { height: 220px; overflow-y: auto; font: 12px/1.45 ui-monospace, Consolas, monospace; background: var(--bg);
+         border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; white-space: pre-wrap; word-break: break-all; }
+  #log .tx { color: var(--accent); }
+  #log .ok { color: var(--ok); }
+  #log .err { color: var(--err); }
+  #log .dev { color: var(--muted); }
+  #log .sys { color: var(--warn); }
+
+  #countdown { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
+               background: rgba(0,0,0,.55); color: #fff; z-index: 20; text-align: center; }
+  #countdown.show { display: flex; }
+  #countdown .num { font-size: 120px; font-weight: 700; line-height: 1; }
+  #nosupport { display: none; background: var(--err); color: #fff; padding: 10px 20px; }
+  .swatches { display: inline-flex; gap: 6px; }
+  .swatches button { width: 24px; height: 24px; padding: 0; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<div id="nosupport"></div>
+
+<header>
+  <h1>ESP32-S3 虚拟键鼠</h1>
+  <select id="connKind" title="连接方式">
+    <option value="serial">USB 串口</option>
+    <option value="ws">网络</option>
+    <option value="ble">蓝牙</option>
+  </select>
+  <input id="wsHost" placeholder="vkm.local" size="13" title="板子的地址：vkm.local、路由器分配的 IP，或热点下的 192.168.4.1">
+  <input id="wsPin" type="password" placeholder="PIN" size="7" title="连接 PIN，用 USB 连接后可以在 WiFi 面板里查看">
+  <button id="btnConnect" class="primary">连接设备</button>
+  <div class="status">
+    <span id="stConn" class="pill">未连接</span>
+    <span id="stUsb" class="pill" title="原生 USB 口和被控电脑的连接状态（键鼠信号只通过 USB 发给电脑）">USB：—</span>
+    <span id="stCaps" class="pill" title="被控电脑的 CapsLock 状态">Caps：—</span>
+    <span id="stLat" class="pill" title="ping 往返延迟">延迟：—</span>
+  </div>
+  <div class="spacer"></div>
+  <label title="点击按钮后等几秒再执行，留出时间切换到目标窗口。控制另一台电脑时可以设为 0">
+    执行前倒计时 <input id="delaySec" type="number" min="0" max="10" value="3"> 秒
+  </label>
+  <button id="btnStop" class="danger" title="立即打断正在执行的动作并松开所有按键（页面内按 Esc 也可以）">紧急停止</button>
+</header>
+
+<main>
+  <section>
+    <h2>文本输入 <small>美式键盘布局，仅限英文字符</small></h2>
+    <textarea id="txt" rows="5" placeholder="要输入的文本，可以换行"></textarea>
+    <div class="row">
+      <button id="btnText" class="primary">发送文本</button>
+      <label><input id="txtEnter" type="checkbox"> 末尾加回车</label>
+    </div>
+    <p class="hint">中文请先把被控电脑的输入法切到中文，再输入拼音。如果开着 CapsLock，大小写会自动纠正。</p>
+  </section>
+
+  <section>
+    <h2>快捷键</h2>
+    <div class="grid-btns" id="shortcuts"></div>
+    <div class="row">
+      <input id="combo" placeholder="自定义，例如 ctrl+shift+esc" style="flex:1; min-width: 180px">
+      <button id="btnCombo" class="primary">发送</button>
+    </div>
+    <p class="hint">多个组合键用空格分隔，会依次敲击，例如 <code>ctrl+a ctrl+c</code>。键名见 docs/protocol.md。</p>
+  </section>
+
+  <section class="wide">
+    <h2>虚拟键盘 <small>修饰键点一下会保持按下，再点一个普通键就会一起发送</small></h2>
+    <div class="kbd-wrap">
+      <div class="kbd" id="kbd"></div>
+      <div class="kbd-side" id="kbdSide"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>鼠标</h2>
+    <div class="mouse">
+      <div>
+        <div class="dpad" id="dpad">
+          <button data-d="-1,-1">↖</button><button data-d="0,-1">↑</button><button data-d="1,-1">↗</button>
+          <button data-d="-1,0">←</button><button class="center" id="btnCenter" title="移动到屏幕中央">中心</button><button data-d="1,0">→</button>
+          <button data-d="-1,1">↙</button><button data-d="0,1">↓</button><button data-d="1,1">↘</button>
+        </div>
+        <div class="row">步长 <input id="step" type="number" min="1" max="127" value="10"></div>
+      </div>
+      <div>
+        <div class="grid-btns">
+          <button data-click="left 1">左键单击</button>
+          <button data-click="left 2">左键双击</button>
+          <button data-click="right 1">右键单击</button>
+          <button data-click="middle 1">中键单击</button>
+          <button id="btnDrag" title="按住左键；再点一次松开">按住左键</button>
+          <button data-scroll="3">滚轮 ↑</button>
+          <button data-scroll="-3">滚轮 ↓</button>
+        </div>
+        <div class="row">
+          相对移动 <input id="mvX" type="number" value="100"> <input id="mvY" type="number" value="0">
+          <button id="btnMove">移动</button>
+        </div>
+        <div class="row">
+          绝对定位
+          <select id="absUnit"><option value="pct">百分比</option><option value="px">像素</option></select>
+          <input id="absX" type="number" value="50"> <input id="absY" type="number" value="50">
+          <button id="btnMoveTo">定位</button>
+        </div>
+        <div class="row" id="resRow" hidden>
+          屏幕分辨率 <input id="resW" type="number" style="width:90px"> × <input id="resH" type="number" style="width:90px">
+        </div>
+      </div>
+    </div>
+    <p class="hint">控制本机时，点击类按钮会受倒计时影响，方便你先把鼠标挪到目标位置。绝对定位在多显示器下是按整个桌面计算的。</p>
+  </section>
+
+  <section>
+    <h2>多媒体</h2>
+    <div class="grid-btns">
+      <button data-media="volup">音量 +</button>
+      <button data-media="voldown">音量 −</button>
+      <button data-media="mute">静音</button>
+      <button data-media="play">播放/暂停</button>
+      <button data-media="prev">上一曲</button>
+      <button data-media="next">下一曲</button>
+      <button data-media="calc">计算器</button>
+      <button data-media="browser">浏览器</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>板载大灯 <small>RGB，设置掉电保存</small></h2>
+    <div class="row" style="margin-top:0">
+      <button id="ledAuto">自动（状态灯）</button>
+      <button id="ledOff">关闭</button>
+      <span id="ledMode" class="hint" style="margin:0"></span>
+    </div>
+    <div class="row">
+      固定颜色 <input id="ledColor" type="color" value="#ff8800" style="width:48px; height:30px; padding:2px">
+      <button id="ledApply">应用</button>
+      <span class="swatches" id="ledSwatches"></span>
+    </div>
+    <div class="row">
+      亮度 <input id="ledBright" type="range" min="0" max="100" value="30" style="flex:1">
+      <span id="ledBrightVal" style="width:40px">30%</span>
+    </div>
+    <p class="hint">自动模式：<b style="color:#e33">红色闪烁</b> 未被电脑识别 ·
+      <b style="color:#2a2">绿色呼吸</b> 已被电脑识别 · <b style="color:#36f">蓝色呼吸</b> 有控制端连着（串口、网络或蓝牙） ·
+      <b style="color:#d80">橙色暗呼吸</b> 电脑休眠或 USB 线已拔出；执行指令闪白，出错闪红，紧急停止闪紫。</p>
+  </section>
+
+  <section>
+    <h2>脚本 <small>每行一条指令，格式同串口协议</small></h2>
+    <textarea id="script" rows="9">ping
+key win+r
+wait 600
+text notepad\n
+wait 1200
+text Hello from ESP32-S3!\n</textarea>
+    <div class="row">
+      <button id="btnRun" class="primary">运行</button>
+      重复 <input id="loops" type="number" min="1" max="9999" value="1"> 次
+      <span id="scriptState" class="hint" style="margin:0"></span>
+    </div>
+    <p class="hint">示例脚本会在 Windows 上打开记事本并输入一行字。Linux / macOS 请把第二行换成你那边打开程序的快捷键。</p>
+  </section>
+
+  <section>
+    <h2>WiFi <small>修改设置需要用 USB 串口或 COM 口连接</small></h2>
+    <dl class="kv" id="wifiInfo"><dt>状态</dt><dd>未连接设备</dd></dl>
+    <div class="row">
+      连接路由器
+      <input id="staSsid" placeholder="WiFi 名称" style="width:140px">
+      <input id="staPass" type="password" placeholder="密码" style="width:120px">
+      <button id="btnSta" class="primary">连接</button>
+      <button id="btnStaOff">忘记</button>
+    </div>
+    <div class="row">
+      自带热点 <button id="btnApOn">开启</button><button id="btnApOff">关闭</button>
+      <input id="apPass" placeholder="新热点密码（8-63 位）" style="width:160px">
+      <button id="btnApPass">修改</button>
+    </div>
+    <div class="row">
+      连接 PIN <input id="newPin" placeholder="4-12 位数字" inputmode="numeric" style="width:110px">
+      <button id="btnPin">修改</button>
+    </div>
+    <p class="hint">手机或另一台电脑连上热点（或同一个路由器）后，浏览器打开上面的访问地址，连接方式选「网络」，输入 PIN 即可。只支持 2.4GHz WiFi。</p>
+  </section>
+
+  <section>
+    <h2>蓝牙 <small>手机通过蓝牙给板子发指令，不需要 WiFi</small></h2>
+    <dl class="kv" id="bleInfo"><dt>状态</dt><dd>未连接设备</dd></dl>
+    <div class="row">
+      <button id="btnBleOn">开启蓝牙</button>
+      <button id="btnBleOff">关闭蓝牙</button>
+      <button id="btnForget">清除所有配对</button>
+    </div>
+    <p class="hint">用法：安卓手机用 Chrome 打开 https://littlez1205-code.github.io/vkm/ ，连接方式选「蓝牙」，输入 PIN，点「连接设备」，在弹出的列表里选上面的蓝牙名称。第一次连接时手机会弹出配对确认，点「配对」即可。离板子 10 米以内有效，同一时间只连一台手机。开关蓝牙、清除配对只能通过 USB 串口或 COM 口操作。</p>
+  </section>
+
+  <section class="wide">
+    <h2>控制台</h2>
+    <div id="log"></div>
+    <div class="row">
+      <input id="raw" placeholder="直接发送指令，例如 info、move 50 0、key ctrl+c" style="flex:1">
+      <button id="btnRaw">发送</button>
+      <button id="btnClear">清空</button>
+    </div>
+  </section>
+</main>
+
+<div id="countdown"><div class="num" id="cdNum">3</div><p>请切换到目标窗口…（Esc 取消）</p></div>
+
+<script>
+'use strict';
+
+/* ================= transport (Web Serial, WebSocket or Web Bluetooth) ================= */
+
+const VID_ESPRESSIF = 0x303A, VID_WCH = 0x1A86;
+// Nordic UART Service: write command bytes to RX, replies arrive as notifications on TX.
+const NUS_SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const BLE_CHUNK = 180;   // bytes per GATT write (Chrome turns >MTU writes into long writes)
+
+// Where the page came from:
+//  - the board itself (http://vkm.local/ or its IP): WiFi only (Web Serial / Bluetooth need a secure page)
+//  - the published copy (https, GitHub Pages): Bluetooth / Web Serial; WebSocket is blocked,
+//    browsers refuse ws:// from an https page (mixed content)
+//  - localhost or file://: everything the browser supports
+const PAGES_URL = 'https://littlez1205-code.github.io/vkm/';
+const isLocalHost = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
+const servedByDevice = location.protocol === 'http:' && !isLocalHost;
+const servedHttps = location.protocol === 'https:';
+const isMobile = /Android|iPhone|iPad/.test(navigator.userAgent);
+
+// localStorage throws on some origins (data:, some privacy modes); fall back to memory.
+const store = (() => {
+  try { const s = window.localStorage; s.getItem('x'); return s; } catch { return {}; }
+})();
+
+const dev = {
+  kind: null,            // 'serial' | 'ws' | 'ble' while connected
+  local: false,          // USB/COM: may change WiFi settings
+  port: null, reader: null, writer: null, ws: null,
+  bt: null, rx: null,    // BluetoothDevice, RX characteristic
+  btWrites: Promise.resolve(),   // GATT allows one operation at a time
+  inflight: [],          // FIFO of {cmd, resolve, reject, timer}
+  chain: Promise.resolve(),
+  epoch: 0,              // bumped by stop(): queued-but-unsent commands are dropped
+  get connected() { return this.kind !== null; },
+};
+
+const $ = (id) => document.getElementById(id);
+
+function log(cls, text) {
+  const el = $('log');
+  const line = document.createElement('div');
+  line.className = cls;
+  line.textContent = text;
+  el.appendChild(line);
+  while (el.childNodes.length > 500) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+}
+
+async function writeRaw(line) {
+  if (dev.kind === 'ws') dev.ws.send(line);
+  else if (dev.kind === 'ble') await bleWrite(line + '\n');
+  else await dev.writer.write(new TextEncoder().encode(line + '\n'));
+}
+
+function bleWrite(text) {
+  const bytes = new TextEncoder().encode(text);
+  const rx = dev.rx;
+  const p = dev.btWrites.then(async () => {
+    for (let i = 0; i < bytes.length; i += BLE_CHUNK)
+      await rx.writeValueWithResponse(bytes.slice(i, i + BLE_CHUNK));
+  });
+  dev.btWrites = p.catch(() => {});
+  return p;
+}
+
+function replyTimeout(cmd) {
+  const m = /^\s*wait\s+(\d+)/i.exec(cmd);
+  if (m) return +m[1] + 3000;
+  return 3000 + cmd.length * 60;   // long text takes ~2 key delays per char
+}
+
+/** Send one command; resolves with the reply line ("ok ..."), rejects on "err ...". */
+function send(cmd, { quiet = false } = {}) {
+  if (!dev.connected) return Promise.reject(new Error('未连接'));
+  const epoch = dev.epoch;
+  const p = dev.chain.then(() => {
+    if (epoch !== dev.epoch) throw new Error('aborted');
+    return new Promise((resolve, reject) => {
+      const entry = { cmd, quiet, resolve, reject };
+      entry.timer = setTimeout(() => {
+        const i = dev.inflight.indexOf(entry);
+        if (i >= 0) dev.inflight.splice(i, 1);
+        reject(new Error('timeout'));
+      }, replyTimeout(cmd));
+      dev.inflight.push(entry);
+      if (!quiet) log('tx', '> ' + cmd);
+      writeRaw(cmd).catch((e) => { clearTimeout(entry.timer); reject(e); });
+    });
+  });
+  dev.chain = p.catch(() => {});
+  return p;
+}
+
+/** Interrupt immediately: bypasses the page queue; the firmware aborts the running command. */
+async function stop() {
+  dev.epoch++;
+  cancelCountdown();
+  script.abort = true;
+  if (dragging) { dragging = false; $('btnDrag').classList.remove('on'); }
+  if (!dev.connected) return;
+  log('sys', '> stop');
+  const entry = { cmd: 'stop', quiet: true, resolve: () => {}, reject: () => {} };
+  entry.timer = setTimeout(() => {
+    const i = dev.inflight.indexOf(entry);
+    if (i >= 0) dev.inflight.splice(i, 1);
+  }, 3000);
+  dev.inflight.push(entry);
+  try { await writeRaw('stop'); } catch (e) { log('err', String(e)); }
+}
+
+function onLine(line) {
+  if (/^(ok|err)\b/.test(line)) {
+    const entry = dev.inflight.shift();
+    const isErr = line.startsWith('err');
+    if (!entry) { log(isErr ? 'err' : 'ok', '< ' + line + '（无对应请求）'); return; }
+    clearTimeout(entry.timer);
+    if (!entry.quiet || isErr) log(isErr ? 'err' : 'ok', '< ' + line);
+    isErr ? entry.reject(new Error(line.slice(4))) : entry.resolve(line);
+  } else if (line.trim()) {
+    log('dev', line);   // ESP-IDF log lines on the CH343 port
+  }
+}
+
+async function readLoop() {
+  const decoder = new TextDecoder();
+  let buf = '';
+  try {
+    while (true) {
+      const { value, done } = await dev.reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        onLine(buf.slice(0, i).replace(/\r$/, ''));
+        buf = buf.slice(i + 1);
+      }
+    }
+  } catch (e) {
+    log('err', '读取出错：' + e.message);
+  } finally {
+    disconnect(true);
+  }
+}
+
+async function afterConnect() {
+  try {
+    await send('ping', { quiet: true });
+    await refreshInfo();
+    refreshLed();
+  } catch (e) {
+    log('err', '设备无响应：' + e.message + '。确认烧录的是本项目固件。');
+  }
+}
+
+async function connectWs() {
+  const host = $('wsHost').value.trim() || 'vkm.local';
+  const pin = $('wsPin').value.trim();
+  if (!pin) { log('err', '请输入 PIN（用 USB 连接后可在 WiFi 面板查看）'); $('wsPin').focus(); return; }
+  store.vkmHost = host;
+  store.vkmPin = pin;
+
+  log('sys', `正在连接 ws://${host}/ws …`);
+  const ws = new WebSocket(`ws://${host}/ws`);
+  await new Promise((resolve, reject) => {
+    const t = setTimeout(() => { ws.close(); reject(new Error('连接超时')); }, 6000);
+    ws.onopen = () => { clearTimeout(t); resolve(); };
+    ws.onerror = () => { clearTimeout(t); reject(new Error('无法连接 ' + host + '，确认手机/电脑和板子在同一个网络')); };
+  });
+  ws.onmessage = (e) => String(e.data).split('\n').forEach((l) => { if (l) onLine(l.replace(/\r$/, '')); });
+  ws.onclose = () => disconnect(true);
+  dev.ws = ws;
+  dev.kind = 'ws';
+  dev.local = false;
+
+  try {
+    await send('auth ' + pin, { quiet: true });
+  } catch (e) {
+    log('err', e.message === 'auth failed' ? 'PIN 不正确' : '认证失败：' + e.message);
+    delete store.vkmPin;
+    await disconnect();
+    return;
+  }
+  setConn(true, '网络 ' + host);
+  log('sys', '已通过网络连接：' + host);
+  afterConnect();
+}
+
+function lineSplitter() {
+  const decoder = new TextDecoder();
+  let buf = '';
+  return (bytes) => {
+    buf += decoder.decode(bytes, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      onLine(buf.slice(0, i).replace(/\r$/, ''));
+      buf = buf.slice(i + 1);
+    }
+  };
+}
+
+async function connectBle() {
+  const pin = $('wsPin').value.trim();
+  if (!pin) { log('err', '请输入 PIN（用 USB 连接后可在 WiFi 面板查看）'); $('wsPin').focus(); return; }
+  store.vkmPin = pin;
+
+  const bt = await navigator.bluetooth.requestDevice({
+    filters: [{ services: [NUS_SVC] }, { namePrefix: 'VKM-' }],
+    optionalServices: [NUS_SVC],
+  });
+  log('sys', `正在连接蓝牙 ${bt.name || ''} …`);
+  const feed = lineSplitter();
+  let rx;
+  try {
+    const gatt = await bt.gatt.connect();
+    const svc = await gatt.getPrimaryService(NUS_SVC);
+    rx = await svc.getCharacteristic(NUS_RX);
+    const tx = await svc.getCharacteristic(NUS_TX);
+    tx.addEventListener('characteristicvaluechanged', (e) =>
+      feed(new Uint8Array(e.target.value.buffer, e.target.value.byteOffset, e.target.value.byteLength)));
+    await tx.startNotifications();
+  } catch (e) {
+    try { bt.gatt.disconnect(); } catch {}
+    throw new Error(e.message + '（第一次连接请在手机弹出的配对提示里点「配对」）');
+  }
+  bt.addEventListener('gattserverdisconnected', () => { if (dev.bt === bt) disconnect(true); });
+  dev.bt = bt;
+  dev.rx = rx;
+  dev.btWrites = Promise.resolve();
+  dev.kind = 'ble';
+  dev.local = false;
+
+  try {
+    await send('auth ' + pin, { quiet: true });
+  } catch (e) {
+    log('err', e.message === 'auth failed' ? 'PIN 不正确' : '认证失败：' + e.message);
+    delete store.vkmPin;
+    await disconnect();
+    return;
+  }
+  setConn(true, '蓝牙 ' + (bt.name || ''));
+  log('sys', '已通过蓝牙连接：' + (bt.name || ''));
+  afterConnect();
+}
+
+async function connect() {
+  if ($('connKind').value === 'ws') return connectWs();
+  if ($('connKind').value === 'ble') return connectBle();
+  const port = await navigator.serial.requestPort({
+    filters: [{ usbVendorId: VID_ESPRESSIF }, { usbVendorId: VID_WCH }],
+  });
+  await port.open({ baudRate: 115200 });
+  const info = port.getInfo();
+  const viaUart = info.usbVendorId === VID_WCH;
+  if (viaUart) {
+    // CH343 port: DTR/RTS drive the auto-reset circuit; keep both released so the board isn't reset.
+    await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+  } else {
+    // Native CDC port: firmware only replies while DTR is asserted.
+    await port.setSignals({ dataTerminalReady: true });
+  }
+  dev.port = port;
+  dev.reader = port.readable.getReader();
+  dev.writer = port.writable.getWriter();
+  dev.kind = 'serial';
+  dev.local = true;
+  readLoop();
+  setConn(true, viaUart ? 'CH343 串口' : 'USB 串口');
+  log('sys', '已连接：' + (viaUart ? 'CH343 串口（UART0）' : '原生 USB 串口（CDC）'));
+  afterConnect();
+}
+
+async function disconnect(fromTransport = false) {
+  if (!dev.kind) return;
+  const kind = dev.kind;
+  dev.kind = null;
+  for (const e of dev.inflight.splice(0)) { clearTimeout(e.timer); e.reject(new Error('已断开')); }
+  if (kind === 'ws') {
+    const ws = dev.ws;
+    dev.ws = null;
+    ws.onclose = null;
+    try { ws.close(); } catch {}
+  } else if (kind === 'ble') {
+    const bt = dev.bt;
+    dev.bt = dev.rx = null;
+    try { bt.gatt.disconnect(); } catch {}
+  } else {
+    const port = dev.port;
+    dev.port = null;
+    try { if (!fromTransport) await dev.reader.cancel(); } catch {}
+    try { dev.reader.releaseLock(); } catch {}
+    try { dev.writer.releaseLock(); } catch {}
+    dev.reader = dev.writer = null;
+    try { await port.close(); } catch {}
+  }
+  setConn(false);
+  renderWifi(null);
+  renderBle(null);
+  log('sys', '已断开');
+}
+
+/* ================= status ================= */
+
+function pill(id, text, cls) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = 'pill' + (cls ? ' ' + cls : '');
+}
+
+function setConn(on, label) {
+  $('btnConnect').textContent = on ? '断开' : '连接设备';
+  $('btnConnect').classList.toggle('primary', !on);
+  pill('stConn', on ? '已连接 · ' + label : '未连接', on ? 'ok' : '');
+  if (!on) { pill('stUsb', 'USB：—'); pill('stCaps', 'Caps：—'); pill('stLat', '延迟：—'); }
+}
+
+async function refreshInfo() {
+  if (!dev.connected || dev.inflight.length) return;
+  try {
+    const t0 = performance.now();
+    await send('ping', { quiet: true });
+    pill('stLat', '延迟：' + (performance.now() - t0).toFixed(1) + ' ms');
+    const r = await send('info', { quiet: true });
+    const kv = Object.fromEntries(r.split(' ').filter((s) => s.includes('=')).map((s) => s.split('=')));
+    const USB = { on: ['USB：已连接电脑', 'ok'], suspended: ['USB：电脑休眠或已拔出', 'warn'],
+                  off: ['USB：没有连电脑', 'warn'] };
+    pill('stUsb', ...(USB[kv.usbst] || USB.off));
+    pill('stCaps', 'Caps：' + (kv.caps === '1' ? '开' : '关'), kv.caps === '1' ? 'warn' : '');
+    renderWifi(await send('wifi', { quiet: true }));
+    renderBle(await send('ble', { quiet: true }));
+  } catch {}
+}
+setInterval(refreshInfo, 3000);
+
+/* ================= WiFi ================= */
+
+function parseKv(reply) {
+  const kv = {};
+  for (const tok of reply.split(' ')) {
+    const i = tok.indexOf('=');
+    if (i > 0) kv[tok.slice(0, i)] = decodeURIComponent(tok.slice(i + 1));
+  }
+  return kv;
+}
+
+function renderWifi(reply) {
+  const dl = $('wifiInfo');
+  dl.textContent = '';
+  const add = (k, v) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd');
+    if (v instanceof Node) dd.appendChild(v); else dd.textContent = v;
+    dl.append(dt, dd);
+  };
+  const link = (url) => { const a = document.createElement('a'); a.href = url; a.textContent = url; a.target = '_blank'; return a; };
+  const secret = (s) => { const c = document.createElement('code'); c.className = 'secret'; c.textContent = s; return c; };
+
+  if (!reply) { add('状态', '未连接设备'); return; }
+  const kv = parseKv(reply);
+  const LAST = { no_ap: '找不到这个 WiFi（只支持 2.4GHz）', auth_failed: '密码错误', other: '连接失败' };
+
+  if (kv.sta === 'connected') add('路由器', `已连接 ${kv.ssid}，IP ${kv.ip}`);
+  else if (kv.sta === 'connecting') add('路由器', `正在连接 ${kv.ssid}` + (LAST[kv.last] ? `（${LAST[kv.last]}）` : ''));
+  else add('路由器', '未设置');
+
+  add('热点', kv.ap === 'on' ? `${kv.apssid}（${kv.apclients} 台设备已连接）` : '已关闭');
+  if (kv.appass) add('热点密码', secret(kv.appass));
+
+  const box = document.createElement('span');
+  const urls = [];
+  if (kv.sta === 'connected') urls.push(`http://${kv.host}/`, `http://${kv.ip}/`);
+  if (kv.ap === 'on') urls.push('http://192.168.4.1/（连热点时）');
+  urls.forEach((u, i) => {
+    if (i) box.append(' · ');
+    const m = /^(http:\/\/[^/]+\/)(.*)$/.exec(u);
+    box.append(link(m[1]));
+    if (m[2]) box.append(m[2]);
+  });
+  add('访问地址', urls.length ? box : '—');
+  if (kv.pin) add('连接 PIN', secret(kv.pin));
+  add('网络客户端', kv.netclients + ' 个' + (kv.tcp ? `（脚本 TCP 端口 ${kv.tcp}）` : ''));
+}
+
+/* ================= Bluetooth ================= */
+
+function renderBle(reply) {
+  const dl = $('bleInfo');
+  dl.textContent = '';
+  const add = (k, v) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    dl.append(dt, dd);
+  };
+  if (!reply) { add('状态', '未连接设备'); return; }
+  const kv = parseKv(reply);
+  let st;
+  if (kv.ble !== 'on') st = '已关闭';
+  else if (kv.conn === '1') st = '手机已连接 ' + kv.peer;
+  else st = '等待手机连接';
+  add('状态', st);
+  add('蓝牙名称', kv.name);
+  add('已配对手机', kv.bonds + ' 台');
+  const lock = !dev.local;
+  $('btnBleOn').disabled = lock || kv.ble === 'on';
+  $('btnBleOff').disabled = lock || kv.ble !== 'on';
+  $('btnForget').disabled = lock || kv.ble !== 'on';
+}
+
+async function bleCmd(cmd, warn) {
+  if (!dev.connected) { log('err', '请先连接设备'); return; }
+  if (!dev.local) { log('err', '蓝牙设置只能通过 USB 串口或 COM 口修改'); return; }
+  if (warn && !confirm(warn)) return;
+  log('tx', '> ' + cmd);
+  try {
+    log('ok', '< ' + await send(cmd, { quiet: true }));
+  } catch (e) {
+    if (e.message !== 'aborted') log('err', '失败：' + e.message);
+  }
+  setTimeout(refreshInfo, 300);
+}
+
+$('btnForget').onclick = () => bleCmd('ble forget', '清除后，手机要在系统蓝牙设置里删掉板子、重新配对。确定清除？');
+$('btnBleOn').onclick = () => bleCmd('ble on');
+$('btnBleOff').onclick = () => bleCmd('ble off',
+  dev.kind === 'ble' ? '你现在就是通过蓝牙连着的，关闭后会断开。确定关闭？' : '');
+
+function quote(s) {
+  return '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+}
+
+async function wifiCmd(cmd, shown) {
+  if (!dev.connected) { log('err', '请先连接设备'); return; }
+  if (!dev.local) { log('err', 'WiFi 设置只能通过 USB 串口或 COM 口修改'); return; }
+  log('tx', '> ' + (shown || cmd));
+  try {
+    await send(cmd, { quiet: true });
+    log('ok', '< ok');
+  } catch (e) {
+    if (e.message !== 'aborted') log('err', '失败：' + e.message);
+  }
+  setTimeout(refreshInfo, 300);
+}
+
+$('btnSta').onclick = () => {
+  const ssid = $('staSsid').value, pass = $('staPass').value;
+  if (!ssid) { $('staSsid').focus(); return; }
+  wifiCmd(`wifi sta ${quote(ssid)} ${quote(pass)}`, `wifi sta ${quote(ssid)} "******"`);
+  $('staPass').value = '';
+};
+$('btnStaOff').onclick = () => wifiCmd('wifi sta off');
+$('btnApOn').onclick = () => wifiCmd('wifi ap on');
+$('btnApOff').onclick = () => {
+  if (confirm('关闭热点后，只能通过路由器或 USB 连接板子。确定关闭？')) wifiCmd('wifi ap off');
+};
+$('btnApPass').onclick = () => {
+  const p = $('apPass').value;
+  if (p.length < 8) { log('err', '热点密码至少 8 位'); return; }
+  wifiCmd(`wifi appass ${quote(p)}`, 'wifi appass "******"');
+  $('apPass').value = '';
+};
+$('btnPin').onclick = () => {
+  const p = $('newPin').value.trim();
+  if (!/^\d{4,12}$/.test(p)) { log('err', 'PIN 需要 4-12 位数字'); return; }
+  wifiCmd('wifi pin ' + p, 'wifi pin ******');
+  $('newPin').value = '';
+};
+
+/* ================= countdown + actions ================= */
+
+let cd = null;
+function cancelCountdown() {
+  if (cd) { clearInterval(cd.timer); cd.reject(new Error('cancelled')); cd = null; }
+  $('countdown').classList.remove('show');
+}
+function countdown() {
+  const sec = Math.max(0, Math.min(10, +$('delaySec').value || 0));
+  if (!sec) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    let n = sec;
+    $('cdNum').textContent = n;
+    $('countdown').classList.add('show');
+    cd = { reject, timer: setInterval(() => {
+      n--;
+      if (n <= 0) { clearInterval(cd.timer); cd = null; $('countdown').classList.remove('show'); resolve(); }
+      else $('cdNum').textContent = n;
+    }, 1000) };
+  });
+}
+
+/** Run commands; `focus` actions wait for the countdown first. */
+async function act(cmds, { focus = false } = {}) {
+  if (!dev.connected) { log('err', '请先连接设备'); return; }
+  if (cd) return;
+  try {
+    if (focus) await countdown();
+    for (const c of [].concat(cmds)) await send(c);
+  } catch (e) {
+    if (e.message !== 'cancelled' && e.message !== 'aborted') log('err', '失败：' + e.message);
+  }
+}
+
+/* ================= text & shortcuts ================= */
+
+/** Escape text for the `text` command and split it into lines under the firmware's 512-byte limit. */
+function textCommands(s) {
+  const ESC = { '\\': '\\\\', '\n': '\\n', '\t': '\\t', '\r': '' };
+  const enc = new TextEncoder();
+  const parts = [];
+  let cur = '', bytes = 0;
+  for (const ch of s) {               // iterates code points, so escapes and UTF-8 never split
+    const e = ch in ESC ? ESC[ch] : ch;
+    const n = enc.encode(e).length;
+    if (bytes + n > 400) { parts.push('text ' + cur); cur = ''; bytes = 0; }
+    cur += e;
+    bytes += n;
+  }
+  if (cur) parts.push('text ' + cur);
+  return parts;
+}
+
+$('btnText').onclick = () => {
+  let t = $('txt').value;
+  if ($('txtEnter').checked) t += '\n';
+  if (!t) return;
+  act(textCommands(t), { focus: true });
+};
+
+const SHORTCUTS = [
+  ['复制', 'ctrl+c'], ['粘贴', 'ctrl+v'], ['剪切', 'ctrl+x'], ['全选', 'ctrl+a'],
+  ['撤销', 'ctrl+z'], ['保存', 'ctrl+s'], ['切换窗口', 'alt+tab'], ['关闭窗口', 'alt+f4'],
+  ['显示桌面', 'win+d'], ['运行', 'win+r'], ['锁屏', 'win+l'], ['任务管理器', 'ctrl+shift+esc'],
+  ['截图', 'win+shift+s'], ['开始菜单', 'win'], ['回车', 'enter'], ['Esc', 'esc'],
+];
+for (const [label, combo] of SHORTCUTS) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.title = combo;
+  b.onclick = () => act('key ' + combo, { focus: true });
+  $('shortcuts').appendChild(b);
+}
+$('btnCombo').onclick = () => { const c = $('combo').value.trim(); if (c) act('key ' + c, { focus: true }); };
+$('combo').onkeydown = (e) => { if (e.key === 'Enter') $('btnCombo').click(); };
+
+/* ================= virtual keyboard ================= */
+
+// [label, keyName, width in units]
+const U = 40;
+const ROWS = [
+  [['Esc','esc',1],['F1','f1',1],['F2','f2',1],['F3','f3',1],['F4','f4',1],['F5','f5',1],['F6','f6',1],
+   ['F7','f7',1],['F8','f8',1],['F9','f9',1],['F10','f10',1],['F11','f11',1],['F12','f12',1],['PrtSc','printscreen',1.3]],
+  [['`','grave',1],['1','1',1],['2','2',1],['3','3',1],['4','4',1],['5','5',1],['6','6',1],['7','7',1],
+   ['8','8',1],['9','9',1],['0','0',1],['-','minus',1],['=','equal',1],['⌫','backspace',2]],
+  [['Tab','tab',1.5],['Q','q',1],['W','w',1],['E','e',1],['R','r',1],['T','t',1],['Y','y',1],['U','u',1],
+   ['I','i',1],['O','o',1],['P','p',1],['[','lbracket',1],[']','rbracket',1],['\\','backslash',1.5]],
+  [['Caps','capslock',1.8],['A','a',1],['S','s',1],['D','d',1],['F','f',1],['G','g',1],['H','h',1],
+   ['J','j',1],['K','k',1],['L','l',1],[';','semicolon',1],["'",'quote',1],['Enter','enter',2.25]],
+  [['Shift','shift',2.3],['Z','z',1],['X','x',1],['C','c',1],['V','v',1],['B','b',1],['N','n',1],['M','m',1],
+   [',','comma',1],['.','period',1],['/','slash',1],['Shift','rshift',2.8]],
+  [['Ctrl','ctrl',1.4],['Win','win',1.4],['Alt','alt',1.4],['Space','space',6.4],['Alt','ralt',1.4],
+   ['Menu','menu',1.4],['Ctrl','rctrl',1.4]],
+];
+const SIDE = [
+  ['Ins','insert'],['Home','home'],['PgUp','pageup'],
+  ['Del','delete'],['End','end'],['PgDn','pagedown'],
+  [null],['↑','up'],[null],
+  ['←','left'],['↓','down'],['→','right'],
+];
+const MODS = new Set(['ctrl','shift','alt','win','rctrl','rshift','ralt']);
+const heldMods = new Set();
+
+function keyButton(label, name, w) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  if (w) b.style.width = Math.round(w * U + (w - 1) * 5) + 'px';
+  b.tabIndex = -1;
+  b.onmousedown = (e) => e.preventDefault();   // don't steal focus from the page's text fields
+  b.onclick = () => {
+    if (MODS.has(name)) {
+      heldMods.has(name) ? heldMods.delete(name) : heldMods.add(name);
+      document.querySelectorAll('[data-mod="' + name + '"]').forEach((x) => x.classList.toggle('on', heldMods.has(name)));
+      return;
+    }
+    const combo = [...heldMods, name].join('+');
+    heldMods.clear();
+    document.querySelectorAll('.kbd .on').forEach((x) => x.classList.remove('on'));
+    act('key ' + combo, { focus: true });
+  };
+  if (MODS.has(name)) b.dataset.mod = name;
+  return b;
+}
+for (const row of ROWS) {
+  const r = document.createElement('div');
+  r.className = 'kbd-row';
+  for (const [l, n, w] of row) r.appendChild(keyButton(l, n, w));
+  $('kbd').appendChild(r);
+}
+for (const [l, n] of SIDE) {
+  if (!l) { $('kbdSide').appendChild(document.createElement('span')); continue; }
+  $('kbdSide').appendChild(keyButton(l, n, 0));
+}
+
+/* ================= mouse ================= */
+
+let dragging = false;
+
+document.querySelectorAll('#dpad [data-d]').forEach((b) => {
+  let timer = null;
+  const [dx, dy] = b.dataset.d.split(',').map(Number);
+  const tick = () => {
+    if (!dev.connected || dev.inflight.length) return;  // skip while busy instead of queueing up
+    const s = Math.max(1, Math.min(127, +$('step').value || 10));
+    send(`move ${dx * s} ${dy * s}`, { quiet: true }).catch(() => {});
+  };
+  b.addEventListener('pointerdown', (e) => {
+    b.setPointerCapture(e.pointerId);
+    tick();
+    timer = setInterval(tick, 30);
+  });
+  const end = () => { clearInterval(timer); timer = null; };
+  b.addEventListener('pointerup', end);
+  b.addEventListener('pointercancel', end);
+});
+
+$('btnCenter').onclick = () => act('moveto 16384 16384');
+
+document.querySelectorAll('[data-click]').forEach((b) => {
+  b.onclick = () => act('click ' + b.dataset.click, { focus: true });
+});
+document.querySelectorAll('[data-scroll]').forEach((b) => {
+  b.onclick = () => act('scroll ' + b.dataset.scroll);
+});
+$('btnDrag').onclick = async () => {
+  if (!dragging) {
+    await act('mdown left', { focus: true });
+    dragging = true;
+  } else {
+    await act('mup left');
+    dragging = false;
+  }
+  $('btnDrag').classList.toggle('on', dragging);
+  $('btnDrag').textContent = dragging ? '松开左键' : '按住左键';
+};
+$('btnMove').onclick = () => act(`move ${+$('mvX').value | 0} ${+$('mvY').value | 0}`);
+
+$('resW').value = Math.round(screen.width * devicePixelRatio);
+$('resH').value = Math.round(screen.height * devicePixelRatio);
+$('absUnit').onchange = () => {
+  const px = $('absUnit').value === 'px';
+  $('resRow').hidden = !px;
+  $('absX').value = px ? Math.round($('resW').value / 2) : 50;
+  $('absY').value = px ? Math.round($('resH').value / 2) : 50;
+};
+$('btnMoveTo').onclick = () => {
+  const px = $('absUnit').value === 'px';
+  const fx = px ? +$('absX').value / Math.max(1, +$('resW').value - 1) : +$('absX').value / 100;
+  const fy = px ? +$('absY').value / Math.max(1, +$('resH').value - 1) : +$('absY').value / 100;
+  const v = (f) => Math.round(Math.max(0, Math.min(1, f)) * 32767);
+  act(`moveto ${v(fx)} ${v(fy)}`);
+};
+
+document.querySelectorAll('[data-media]').forEach((b) => {
+  b.onclick = () => act('media ' + b.dataset.media);
+});
+
+/* ================= onboard LED ================= */
+
+const LED_MODES = { auto: '当前：自动', manual: '当前：固定颜色', off: '当前：关闭' };
+
+async function refreshLed() {
+  if (!dev.connected) return;
+  try {
+    const r = await send('led', { quiet: true });
+    const kv = Object.fromEntries(r.split(' ').filter((s) => s.includes('=')).map((s) => s.split('=')));
+    $('ledMode').textContent = LED_MODES[kv.mode] || '';
+    $('ledBright').value = kv.bright;
+    $('ledBrightVal').textContent = kv.bright + '%';
+    if (kv.mode === 'manual') {
+      $('ledColor').value = '#' + kv.color.split(',').map((n) => (+n).toString(16).padStart(2, '0')).join('');
+    }
+  } catch {}
+}
+
+async function ledCmd(cmd) {
+  await act(cmd);
+  refreshLed();
+}
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+}
+
+$('ledAuto').onclick = () => ledCmd('led auto');
+$('ledOff').onclick = () => ledCmd('led off');
+$('ledApply').onclick = () => ledCmd('led ' + hexToRgb($('ledColor').value));
+for (const c of ['#ff0000', '#ff8800', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#ffffff']) {
+  const b = document.createElement('button');
+  b.style.background = c;
+  b.title = c;
+  b.onclick = () => { $('ledColor').value = c; ledCmd('led ' + hexToRgb(c)); };
+  $('ledSwatches').appendChild(b);
+}
+$('ledBright').oninput = () => { $('ledBrightVal').textContent = $('ledBright').value + '%'; };
+// send on release only: every change is written to flash on the device
+$('ledBright').onchange = () => ledCmd('led bright ' + $('ledBright').value);
+
+/* ================= script ================= */
+
+const script = { running: false, abort: false };
+
+$('btnRun').onclick = async () => {
+  if (script.running) { stop(); return; }
+  if (!dev.connected) { log('err', '请先连接设备'); return; }
+  const lines = $('script').value.split('\n')
+    .map((l, i) => ({ text: l.trim(), no: i + 1 }))
+    .filter((l) => l.text && !l.text.startsWith('#'));
+  if (!lines.length) return;
+  const loops = Math.max(1, Math.min(9999, +$('loops').value || 1));
+
+  script.running = true;
+  script.abort = false;
+  $('btnRun').textContent = '停止';
+  try {
+    await countdown();
+    for (let k = 1; k <= loops && !script.abort; k++) {
+      for (const l of lines) {
+        if (script.abort) break;
+        $('scriptState').textContent = `第 ${k}/${loops} 遍，第 ${l.no} 行`;
+        try {
+          await send(l.text);
+        } catch (e) {
+          if (!script.abort) log('err', `脚本第 ${l.no} 行出错：${e.message}`);
+          script.abort = true;
+        }
+      }
+    }
+  } catch {}
+  $('scriptState').textContent = script.abort ? '已停止' : '完成';
+  script.running = false;
+  $('btnRun').textContent = '运行';
+};
+
+/* ================= console & globals ================= */
+
+$('btnRaw').onclick = () => {
+  const c = $('raw').value.trim();
+  if (!c) return;
+  if (/^stop$/i.test(c)) stop(); else act(c);
+  $('raw').select();
+};
+$('raw').onkeydown = (e) => { if (e.key === 'Enter') $('btnRaw').click(); };
+$('btnClear').onclick = () => { $('log').textContent = ''; };
+$('btnStop').onclick = () => stop();
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { e.preventDefault(); stop(); }
+});
+
+$('btnConnect').onclick = async () => {
+  try {
+    if (dev.connected) await disconnect();
+    else await connect();
+  } catch (e) {
+    if (e.name !== 'NotFoundError') log('err', '连接失败：' + e.message);
+  }
+};
+
+/* ---- startup defaults ---- */
+
+const hasSerial = 'serial' in navigator;
+const hasBle = 'bluetooth' in navigator;   // Chrome on Android/desktop, secure page only
+if (!hasSerial) {
+  $('connKind').querySelector('option[value=serial]').disabled = true;
+} else {
+  navigator.serial.addEventListener('disconnect', (e) => { if (e.target === dev.port) disconnect(); });
+}
+const hasWs = !servedHttps;
+const opt = (k) => $('connKind').querySelector(`option[value=${k}]`);
+if (!hasBle) opt('ble').textContent = '蓝牙（当前页面不可用）';
+if (!hasWs) opt('ws').textContent = '网络（当前页面不可用）';
+
+function bleUnavailableHint() {
+  if (!window.isSecureContext)
+    return '浏览器只允许 https 网页使用蓝牙，从板子地址（http://）打开的页面不行。要用蓝牙，请打开 ' + PAGES_URL;
+  if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent))
+    return 'Linux 版 Chrome 默认关闭了蓝牙网页接口：地址栏打开 chrome://flags/#enable-experimental-web-platform-features，设为 Enabled，重启 Chrome，并打开系统蓝牙。';
+  return '当前浏览器不支持 Web Bluetooth，请用安卓手机上的 Chrome，或电脑上的 Chrome / Edge 打开。';
+}
+
+const usable = { serial: hasSerial, ws: hasWs, ble: hasBle };
+let defKind;
+if (servedByDevice) defKind = 'ws';
+else if (servedHttps) defKind = (hasBle || !hasSerial) ? 'ble' : 'serial';
+else defKind = hasSerial ? 'serial' : 'ws';
+$('connKind').value = usable[store.vkmKind] ? store.vkmKind : defKind;
+$('wsHost').value = servedByDevice ? location.host : (store.vkmHost || 'vkm.local');
+$('wsPin').value = store.vkmPin || '';
+const syncKind = () => {
+  const k = $('connKind').value;
+  $('wsHost').style.display = k === 'ws' ? '' : 'none';
+  $('wsPin').style.display = k === 'serial' ? 'none' : '';
+  store.vkmKind = k;
+  let warn = '';
+  if (k === 'ble' && !hasBle) warn = bleUnavailableHint();
+  else if (k === 'ws' && !hasWs)
+    warn = 'https 网页不能用「网络」方式连板子（浏览器会拦截）。要用 WiFi，请连上板子的热点或同一个路由器，打开 http://192.168.4.1 或 http://vkm.local。';
+  else if (k === 'serial' && !hasSerial && !servedByDevice)
+    warn = '当前浏览器不支持 Web Serial（USB 串口），只能用「网络」或「蓝牙」方式连接。要用 USB 串口，请在电脑上用 Chrome 或 Edge 打开。';
+  $('nosupport').textContent = warn;
+  $('nosupport').style.display = warn ? 'block' : 'none';
+  $('btnConnect').disabled = !usable[k];
+};
+$('connKind').onchange = syncKind;
+syncKind();
+
+// Phone, or opened from the board: controlling another machine, no window to switch to.
+$('delaySec').value = store.vkmDelay ?? ((servedByDevice || isMobile) ? 0 : 3);
+$('delaySec').onchange = () => { store.vkmDelay = $('delaySec').value; };
+
+if ($('connKind').value === 'ble') {
+  log('sys', '输入 PIN，点「连接设备」，在弹出的列表里选 VKM-xxxx。');
+} else if ($('connKind').value === 'ws') {
+  log('sys', '输入板子地址和 PIN，点「连接设备」。');
+  if (servedByDevice && $('wsPin').value) $('btnConnect').click();   // reconnect with the saved PIN
+} else {
+  log('sys', '点击「连接设备」，选择 ESP32-S3 的 USB 串口（控制本机）或 CH343 串口。');
+}
+
+// Published copy: keep it in the phone's cache so it opens without internet (sw.js next to this page).
+if (servedHttps && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('service worker:', e));
+}
+</script>
+</body>
+</html>
