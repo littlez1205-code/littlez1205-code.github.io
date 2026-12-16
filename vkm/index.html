@@ -219,6 +219,7 @@
     </div>
 
     <div id="pcStage" tabindex="0">
+      <span id="pcStageBadge" class="pill" hidden></span>
       <div class="pc-title" id="pcStageTitle">请先连接设备</div>
       <div class="pc-desc" id="pcStageDesc">
         用顶部「网络」(WiFi) 或「USB 串口」(CH343) 连上板子后，点击这里即可直接用本机鼠标和键盘控制目标电脑。
@@ -1302,9 +1303,11 @@ const pc = {
   fullscreen: false,
   kbdLocked: false,
   lockedAt: 0,
+  enteredAt: 0,
   lastExitAt: 0,
   notice: '',
   noticeTimer: null,
+  blurTimer: null,
 };
 const pcAcc = { dx: 0, dy: 0, wx: 0, wy: 0 };
 const pcHeldKeys = new Set();
@@ -1373,19 +1376,32 @@ function pcUpdateUi() {
   pcStage.classList.toggle('captured', pc.active);
   $('btnPcFullscreen').disabled = !dev.connected || pc.active;
   $('btnPcRelease').disabled = !dev.connected;
+  const badge = $('pcStageBadge');
 
   if (!dev.connected) {
     pill('pcState', '未连接');
+    badge.hidden = true;
     $('pcStageTitle').textContent = '请先连接设备';
     $('pcStageDesc').textContent = '用顶部「网络」(WiFi) 或「USB 串口」(CH343) 连上板子后，点击这里即可直接用本机鼠标和键盘控制目标电脑。';
   } else if (pc.active) {
-    pill('pcState', pc.kbdLocked ? '全屏接管（系统键已锁）' : (pc.fullscreen ? '全屏接管中' : '接管中'), 'ok');
+    const modeLabel = pc.kbdLocked ? '全屏接管 · 系统键已锁' : (pc.fullscreen ? '全屏接管 · 未锁系统键' : '窗口接管中');
+    const modeCls = (pc.fullscreen && !pc.kbdLocked) ? 'warn' : 'ok';
+    pill('pcState', modeLabel, modeCls);
+    pill('pcStageBadge', modeLabel, modeCls);
+    badge.hidden = false;
     $('pcStageTitle').textContent = '正在直接控制目标电脑';
     $('pcStageDesc').textContent = pc.kbdLocked
       ? '已锁定系统快捷键（Alt+Tab / Ctrl+W / Esc 等均会转发）。长按 Esc 约 1.5 秒退出控制。'
       : '物理键盘与鼠标已接管（按 Esc 退出控制）。';
+  } else if (pc.fullscreen) {
+    pill('pcState', '已全屏 · 待锁鼠标', 'warn');
+    pill('pcStageBadge', '已全屏 · 点击屏幕锁定鼠标', 'warn');
+    badge.hidden = false;
+    $('pcStageTitle').textContent = '点击此处锁定鼠标';
+    $('pcStageDesc').textContent = '鼠标尚未锁定，点击屏幕任意位置即可开始控制；按 Esc 退出全屏。';
   } else {
     pill('pcState', '待机', 'ok');
+    badge.hidden = true;
     $('pcStageTitle').textContent = '点击此处开始直接控制';
     $('pcStageDesc').textContent = '鼠标移动/五键/滚轮与物理键盘将直通发往目标电脑（按 Esc 退出）。点右上角「全屏接管」可在支持的浏览器下连 Alt+Tab / Ctrl+W / Esc 一并转发。';
   }
@@ -1434,23 +1450,22 @@ function pcFlushMove() {
   send(`move ${dx} ${dy}`, { quiet: true }).catch(() => {});
 }
 
-async function lockPointer(el, raw) {
-  const opts = raw ? { unadjustedMovement: true } : undefined;
+function startPointerLock(el, raw) {
   try {
-    const res = opts ? el.requestPointerLock(opts) : el.requestPointerLock();
-    if (res && typeof res.then === 'function') await res;
-    return true;
+    const res = raw ? el.requestPointerLock({ unadjustedMovement: true }) : el.requestPointerLock();
+    return (res && typeof res.then === 'function') ? res : Promise.resolve();
   } catch (e) {
     if (raw && (e.name === 'NotSupportedError' || e.name === 'TypeError')) {
+      $('pcRaw').checked = false;
+      store.vkmPcRaw = '0';
       try {
         const res = el.requestPointerLock();
-        if (res && typeof res.then === 'function') await res;
-        return true;
+        return (res && typeof res.then === 'function') ? res : Promise.resolve();
       } catch (e2) {
-        return e2;
+        return Promise.reject(e2);
       }
     }
-    return e;
+    return Promise.reject(e);
   }
 }
 
@@ -1466,6 +1481,8 @@ function pcActivate() {
 function pcExit(sendRelease = true) {
   const wasActive = pc.active || pc.fullscreen || pc.kbdLocked || pcHeldKeys.size || pcHeldBtns.size;
   if (pc.active) pc.lastExitAt = performance.now();
+  clearTimeout(pc.blurTimer);
+  pc.blurTimer = null;
   pc.active = false;
   pc.fullscreen = false;
   pc.kbdLocked = false;
@@ -1489,38 +1506,63 @@ async function pcEnter(fullscreen) {
   if (!dev.connected) { log('err', '请先连接设备'); return; }
   if (pc.active || pc.entering) return;
   pc.entering = true;
+  pc.enteredAt = performance.now();
   pcShowNotice('');
   try {
-    if (fullscreen && document.fullscreenElement !== pcStage) {
-      await pcStage.requestFullscreen();
+    const raw = $('pcRaw').checked;
+    // Pointer lock MUST be requested synchronously before requestFullscreen(), because
+    // requestFullscreen() can consume transient user activation in Chrome/Linux.
+    const plResult = startPointerLock(pcStage, raw).then(() => null, (e) => e);
+    const fsResult = (fullscreen && document.fullscreenElement !== pcStage)
+      ? pcStage.requestFullscreen().then(() => null, (e) => e)
+      : Promise.resolve(null);
+
+    const fsErr = await fsResult;
+    if (document.fullscreenElement === pcStage) {
+      try { pcStage.focus(); } catch {}
     }
-    const ok = await lockPointer(pcStage, $('pcRaw').checked);
-    if (ok !== true) {
-      pcShowNotice(ok.name === 'SecurityError'
-        ? '刚按 Esc 退出，浏览器冷却约 1 秒，请稍后再点击接管'
-        : '无法锁定鼠标：' + ok.message);
-      if (document.fullscreenElement === pcStage) {
-        try { await document.exitFullscreen(); } catch {}
-      }
-      return;
+
+    let plErr = await plResult;
+    if (plErr && raw && (plErr.name === 'NotSupportedError' || plErr.name === 'TypeError')) {
+      $('pcRaw').checked = false;
+      store.vkmPcRaw = '0';
+      plErr = await startPointerLock(pcStage, false).then(() => null, (e) => e);
     }
+
     pc.fullscreen = document.fullscreenElement === pcStage;
-    if (pc.fullscreen && navigator.keyboard && navigator.keyboard.lock) {
-      try {
-        await navigator.keyboard.lock();
-        pc.kbdLocked = true;
-      } catch {
+    if (pc.fullscreen) {
+      if (navigator.keyboard && navigator.keyboard.lock) {
+        try {
+          await navigator.keyboard.lock();
+          pc.kbdLocked = true;
+        } catch (e) {
+          pc.kbdLocked = false;
+          log('err', '系统键锁定失败：' + e.name + ' ' + e.message);
+          pcShowNotice('系统键锁定失败：' + e.message);
+        }
+      } else {
         pc.kbdLocked = false;
+        pcShowNotice('当前浏览器或 http 页面不支持系统键锁定（需要 Chrome/Edge + https/localhost）');
       }
     } else {
       pc.kbdLocked = false;
     }
-    if (document.pointerLockElement === pcStage) pcActivate();
-  } catch (e) {
-    pcShowNotice('进入控制失败：' + e.message);
-    if (document.fullscreenElement === pcStage) {
-      try { await document.exitFullscreen(); } catch {}
+
+    if (document.pointerLockElement === pcStage) {
+      pcActivate();
+    } else if (plErr) {
+      const msg = plErr.name === 'SecurityError'
+        ? '刚退出锁定，浏览器冷却约 1 秒，请稍后再点击接管'
+        : '无法锁定鼠标（' + plErr.name + '）：' + plErr.message;
+      log('err', msg);
+      pcShowNotice(msg);
+    } else if (fsErr) {
+      log('err', '无法进入全屏：' + fsErr.message);
+      pcShowNotice('无法进入全屏：' + fsErr.message);
     }
+  } catch (e) {
+    log('err', '进入控制失败：' + e.message);
+    pcShowNotice('进入控制失败：' + e.message);
   } finally {
     pc.entering = false;
     pcUpdateUi();
@@ -1530,7 +1572,7 @@ async function pcEnter(fullscreen) {
 pcStage.addEventListener('click', () => {
   if (pc.active || pc.entering) return;
   if (!dev.connected) { log('err', '请先连接设备'); return; }
-  pcEnter(false);
+  pcEnter(document.fullscreenElement === pcStage);
 });
 $('btnPcFullscreen').onclick = () => pcEnter(true);
 $('btnPcRelease').onclick = () => {
@@ -1562,29 +1604,43 @@ document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === pcStage) {
     if (dev.connected) pcActivate();
     else try { document.exitPointerLock(); } catch {}
-  } else if (pc.active) {
+  } else if (pc.active && !pc.entering) {
     pcExit(true);
   }
 });
 document.addEventListener('pointerlockerror', () => {
   if (pc.entering) return;
-  pc.kbdLocked = false;
-  try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch {}
-  if (document.fullscreenElement === pcStage) {
-    try { document.exitFullscreen(); } catch {}
-  }
-  pcShowNotice('鼠标锁定失败（如刚按 Esc 退出，浏览器会冷却约 1 秒，请稍后再试）');
+  pc.active = false;
+  pcShowNotice('鼠标锁定失败（如刚按 Esc 退出，浏览器会冷却约 1 秒，请稍后再点击屏幕锁定）');
 });
 document.addEventListener('fullscreenchange', () => {
-  if (pc.fullscreen && document.fullscreenElement !== pcStage) {
+  const fs = document.fullscreenElement === pcStage;
+  if (pc.entering) {
+    pc.fullscreen = fs;
+    return;
+  }
+  if (pc.fullscreen && !fs) {
     pcExit(true);
-  } else if (pc.active) {
-    pc.fullscreen = document.fullscreenElement === pcStage;
+  } else {
+    pc.fullscreen = fs;
     pcUpdateUi();
   }
 });
-window.addEventListener('blur', () => { if (pc.active) pcExit(true); });
+window.addEventListener('blur', () => {
+  if (!pc.active || pc.entering) return;
+  clearTimeout(pc.blurTimer);
+  pc.blurTimer = setTimeout(() => {
+    pc.blurTimer = null;
+    if (pc.active && !pc.entering && !document.hasFocus()) pcExit(true);
+  }, 120);
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden && pc.active) pcExit(true); });
+window.addEventListener('beforeunload', (e) => {
+  if (pc.active && !pc.kbdLocked) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
 
 window.addEventListener('mousemove', (e) => {
   if (!pc.active) return;

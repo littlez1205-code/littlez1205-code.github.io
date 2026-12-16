@@ -1,7 +1,7 @@
 // Offline cache for the published control page (https only; the board's own http copy doesn't use it).
 // Stale-while-revalidate: open instantly from cache, refresh the cache in the background,
 // so the next visit gets the newest page.
-const CACHE = 'vkm-v3';
+const CACHE = 'vkm-v4';
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
