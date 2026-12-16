@@ -27,6 +27,12 @@
   header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
            padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
   header h1 { font-size: 15px; margin: 0 4px 0 0; white-space: nowrap; }
+  .mode-switch { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--bg);
+                 border: 1px solid var(--line); gap: 2px; }
+  .mode-switch button { border: 0; background: transparent; padding: 4px 10px; border-radius: 6px;
+                        font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .mode-switch button:hover { color: var(--text); }
+  .mode-switch button.active { background: var(--accent); color: var(--accent-text); }
   #connFields { display: contents; }
   #connFields[hidden] { display: none; }
   .status { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; color: var(--muted); }
@@ -43,6 +49,7 @@
     #wsHost { flex: 1; min-width: 0; width: 0; }
     #wsPin { width: 64px; }
     header button { padding: 6px 10px; }
+    header .mode-switch button { padding: 4px 8px; font-size: 12px; }
     .status { order: 10; flex: 1; }
     body:not(.connected) #btnStop { order: 11; }      /* next to "未连接" instead of a row of its own */
     body.connected .status { width: 100%; flex: none; }
@@ -50,12 +57,21 @@
     .pill { padding: 0 6px; font-size: 11px; }
   }
 
-  /* ---- cards ---- */
+  /* ---- mode visibility & cards ---- */
+  body.mode-phone .only-pc { display: none; }
+  body.mode-pc .only-phone { display: none; }
   /* columns, not a grid: a collapsed card doesn't leave a hole next to a tall one */
   main { columns: 460px 3; column-gap: 14px; padding: 14px 16px 40px; max-width: 1400px; margin: 0 auto; }
-  @media (max-width: 600px) { main { padding: 10px 10px 40px; } }
+  body.mode-pc main { columns: unset; display: grid;
+                      grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+                      gap: 14px; align-items: start; }
+  @media (max-width: 600px) {
+    main { padding: 10px 10px 40px; }
+    body.mode-pc main { gap: 10px; }
+  }
   details.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-width: 0;
                  break-inside: avoid; margin: 0 0 14px; }
+  body.mode-pc details.card { margin: 0; }
   @media (max-width: 600px) { details.card { margin-bottom: 10px; } }
   details.card > summary { padding: 12px 16px; font-size: 15px; font-weight: 600; }
   details.card > .body { padding: 0 16px 16px; }
@@ -126,6 +142,40 @@
   #nosupport { display: none; background: var(--err); color: #fff; padding: 10px 16px; }
   .swatches { display: inline-flex; gap: 6px; flex-wrap: wrap; }
   .swatches button { width: 26px; height: 26px; padding: 0; border-radius: 50%; }
+
+  /* ---- pc direct control ---- */
+  #pcCard { grid-column: 1 / -1; background: var(--card); border: 1px solid var(--line);
+            border-radius: 12px; padding: 14px 16px 16px; }
+  .pc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+  .pc-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  #pcStage { min-height: 280px; border: 2px dashed var(--line); border-radius: 12px; background: var(--bg);
+             display: flex; flex-direction: column; align-items: center; justify-content: center;
+             text-align: center; padding: 24px 18px; gap: 10px; cursor: pointer;
+             user-select: none; -webkit-user-select: none; outline: none; transition: border-color .15s, box-shadow .15s; }
+  #pcStage:hover { border-color: var(--accent); }
+  #pcStage:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 124, 255, .2); }
+  body:not(.connected) #pcStage { cursor: not-allowed; opacity: .7; }
+  body:not(.connected) #pcStage:hover { border-color: var(--line); }
+  #pcStage.captured { border-style: solid; border-color: var(--accent);
+                      box-shadow: 0 0 0 4px rgba(79, 124, 255, .18); cursor: none; }
+  #pcStage:fullscreen { width: 100vw; height: 100vh; min-height: 100vh; border: 0; border-radius: 0;
+                        box-shadow: none; background: var(--bg); padding: 32px; }
+  .pc-title { font-size: 18px; font-weight: 600; }
+  .pc-desc { max-width: 560px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  #pcHud { display: none; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 26px; }
+  #pcStage.captured #pcHud { display: flex; }
+  .pc-key { padding: 2px 9px; border-radius: 6px; background: var(--card); border: 1px solid var(--line);
+            font: 12px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--text); }
+  .pc-key.muted { color: var(--muted); }
+  #pcNotice { color: var(--warn); font-size: 12px; min-height: 18px; }
+  #pcNotice:empty { display: none; }
+  .pc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 12px; }
+  .pc-controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .pc-sens { display: inline-flex; align-items: center; gap: 8px; flex: 1; min-width: 200px; max-width: 340px; }
+  .pc-sens input[type=range] { flex: 1; }
+  .pc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pc-actions button { padding: 5px 10px; font-size: 13px; }
+  .pc-sep { width: 1px; background: var(--line); margin: 2px 2px; align-self: stretch; }
 </style>
 </head>
 <body>
@@ -134,6 +184,10 @@
 
 <header>
   <h1>ESP32-S3 虚拟键鼠</h1>
+  <div class="mode-switch" role="group" aria-label="控制模式">
+    <button type="button" id="modePhone" data-mode="phone">手机模式</button>
+    <button type="button" id="modePc" data-mode="pc">电脑模式</button>
+  </div>
   <span id="connFields">
     <select id="connKind" title="连接方式">
       <option value="serial">USB 串口</option>
@@ -155,7 +209,62 @@
 </header>
 
 <main>
-  <details class="card" data-k="mouse" open>
+  <section class="only-pc" id="pcCard">
+    <div class="pc-head">
+      <h2>🖥 电脑直通控制</h2>
+      <span id="pcState" class="pill">未连接</span>
+      <div class="spacer"></div>
+      <button type="button" id="btnPcFullscreen" title="进入全屏可锁定 Alt+Tab / Ctrl+W / Esc 等系统键（需 localhost 或 https 页面）">全屏接管</button>
+      <button type="button" id="btnPcRelease" title="立刻松开全部键盘按键和鼠标键">松开所有键</button>
+    </div>
+
+    <div id="pcStage" tabindex="0">
+      <div class="pc-title" id="pcStageTitle">请先连接设备</div>
+      <div class="pc-desc" id="pcStageDesc">
+        用顶部「网络」(WiFi) 或「USB 串口」(CH343) 连上板子后，点击这里即可直接用本机鼠标和键盘控制目标电脑。
+      </div>
+      <div id="pcHud"></div>
+      <div id="pcNotice"></div>
+    </div>
+
+    <div class="pc-controls">
+      <span class="pc-sens">
+        鼠标速度
+        <input id="pcSens" type="range" min="0.2" max="3" step="0.1" value="1">
+        <span id="pcSensVal" style="width:32px">1.0</span>
+      </span>
+      <label title="请求浏览器禁用系统鼠标加速（unadjustedMovement），不支持时自动回退">
+        <input id="pcRaw" type="checkbox" checked> 原始鼠标
+      </label>
+      <label title="反转鼠标滚轮和触控板的上下/左右滚动方向">
+        <input id="pcWheelRev" type="checkbox"> 反转滚轮
+      </label>
+    </div>
+
+    <div class="pc-actions">
+      <button type="button" data-pc-key="esc" title="发送 Esc（非全屏模式下本机 Esc 会退出接管，可用此按钮发给目标电脑）">Esc</button>
+      <button type="button" data-pc-key="win" title="打开开始菜单 / Win 键">Win</button>
+      <button type="button" data-pc-key="alt+tab" title="切换窗口">Alt+Tab</button>
+      <button type="button" data-pc-key="ctrl+alt+delete" title="安全选项">Ctrl+Alt+Del</button>
+      <button type="button" data-pc-key="win+d" title="显示桌面">Win+D</button>
+      <button type="button" data-pc-key="win+l" title="锁屏">Win+L</button>
+      <button type="button" data-pc-key="printscreen" title="截图">PrtSc</button>
+      <button type="button" data-pc-key="ctrl+shift+esc" title="任务管理器">任务管理器</button>
+      <span class="pc-sep" aria-hidden="true"></span>
+      <button type="button" data-media="volup">音量 +</button>
+      <button type="button" data-media="voldown">音量 −</button>
+      <button type="button" data-media="mute">静音</button>
+      <button type="button" data-media="play">播放/暂停</button>
+    </div>
+
+    <div class="row">
+      <input id="pcText" placeholder="快捷粘贴英文 / 命令发送到被控电脑（回车发送）" style="flex:1; min-width:200px">
+      <label><input id="pcTextEnter" type="checkbox"> 回车</label>
+      <button type="button" id="pcTextSend" class="primary">发送</button>
+    </div>
+  </section>
+
+  <details class="card only-phone" data-k="mouse" open>
     <summary>🖱 鼠标</summary>
     <div class="body">
       <div id="pad">单指滑动移动鼠标 · 轻点 = 左键 · 双指轻点 = 右键 · 双指上下滑 = 滚轮</div>
@@ -193,7 +302,7 @@
     </div>
   </details>
 
-  <details class="card" data-k="keyboard" open>
+  <details class="card only-phone" data-k="keyboard" open>
     <summary>⌨ 键盘</summary>
     <div class="body">
       <textarea id="txt" rows="3" placeholder="要输入的文字（英文、数字、符号），可以换行"></textarea>
@@ -354,6 +463,7 @@ const store = (() => {
 const dev = {
   kind: null,            // 'serial' | 'ws' | 'ble' while connected
   local: false,          // USB/COM: may change WiFi settings
+  viaUart: false,        // CH343 UART0 (separate control PC) vs native USB CDC
   port: null, reader: null, writer: null, ws: null,
   bt: null, rx: null,    // BluetoothDevice, RX characteristic
   btWrites: Promise.resolve(),   // GATT allows one operation at a time
@@ -422,6 +532,7 @@ function send(cmd, { quiet = false } = {}) {
 
 /** Interrupt immediately: bypasses the page queue; the firmware aborts the running command. */
 async function stop() {
+  pcExit(false);
   dev.epoch++;
   cancelCountdown();
   script.abort = true;
@@ -501,6 +612,7 @@ async function connectWs() {
   dev.ws = ws;
   dev.kind = 'ws';
   dev.local = false;
+  dev.viaUart = false;
 
   try {
     await send('auth ' + pin, { quiet: true });
@@ -558,6 +670,7 @@ async function connectBle() {
   dev.btWrites = Promise.resolve();
   dev.kind = 'ble';
   dev.local = false;
+  dev.viaUart = false;
 
   try {
     await send('auth ' + pin, { quiet: true });
@@ -593,6 +706,7 @@ async function connect() {
   dev.writer = port.writable.getWriter();
   dev.kind = 'serial';
   dev.local = true;
+  dev.viaUart = viaUart;
   readLoop();
   setConn(true, viaUart ? 'CH343 串口' : 'USB 串口');
   log('sys', '已连接：' + (viaUart ? 'CH343 串口（UART0）' : '原生 USB 串口（CDC）'));
@@ -601,8 +715,10 @@ async function connect() {
 
 async function disconnect(fromTransport = false) {
   if (!dev.kind) return;
+  pcExit(false);
   const kind = dev.kind;
   dev.kind = null;
+  dev.viaUart = false;
   for (const e of dev.inflight.splice(0)) { clearTimeout(e.timer); e.reject(new Error('已断开')); }
   if (kind === 'ws') {
     const ws = dev.ws;
@@ -643,10 +759,11 @@ function setConn(on, label) {
   $('connFields').hidden = on;   // address / PIN only matter while connecting
   document.body.classList.toggle('connected', on);
   if (!on) { pill('stUsb', 'USB：—'); pill('stCaps', 'Caps：—'); pill('stLat', '延迟：—'); }
+  pcUpdateUi();
 }
 
 async function refreshInfo() {
-  if (!dev.connected || dev.inflight.length) return;
+  if (!dev.connected || dev.inflight.length || pc.active) return;
   try {
     const t0 = performance.now();
     await send('ping', { quiet: true });
@@ -1128,6 +1245,467 @@ $('btnRun').onclick = async () => {
   $('btnRun').textContent = '运行';
 };
 
+/* ================= pc mode: direct control ================= */
+
+const CODE_MAP = (() => {
+  const m = {
+    ControlLeft: 'ctrl', ControlRight: 'rctrl',
+    ShiftLeft: 'shift', ShiftRight: 'rshift',
+    AltLeft: 'alt', AltRight: 'ralt',
+    MetaLeft: 'win', MetaRight: 'rwin', OSLeft: 'win', OSRight: 'rwin',
+    Enter: 'enter', Escape: 'esc', Backspace: 'backspace', Tab: 'tab', Space: 'space',
+    CapsLock: 'capslock', Insert: 'insert', Delete: 'delete',
+    Home: 'home', End: 'end', PageUp: 'pageup', PageDown: 'pagedown',
+    ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    PrintScreen: 'printscreen', ScrollLock: 'scrolllock', Pause: 'pause',
+    ContextMenu: 'menu', NumLock: 'numlock',
+    Minus: 'minus', Equal: 'equal', BracketLeft: 'lbracket', BracketRight: 'rbracket',
+    Backslash: 'backslash', Semicolon: 'semicolon', Quote: 'quote', Backquote: 'grave',
+    Comma: 'comma', Period: 'period', Slash: 'slash',
+    NumpadEnter: 'kpenter', NumpadAdd: 'kpplus', NumpadSubtract: 'kpminus',
+    NumpadMultiply: 'kpmul', NumpadDivide: 'kpdiv', NumpadDecimal: 'kpdot',
+    NumpadEqual: 'equal',
+  };
+  for (let i = 0; i < 26; i++) {
+    const ch = String.fromCharCode(65 + i);
+    m['Key' + ch] = ch.toLowerCase();
+  }
+  for (let i = 0; i <= 9; i++) {
+    m['Digit' + i] = String(i);
+    m['Numpad' + i] = 'kp' + i;
+  }
+  for (let i = 1; i <= 24; i++) m['F' + i] = 'f' + i;
+  return m;
+})();
+
+const MEDIA_CODE_MAP = {
+  AudioVolumeUp: 'volup',
+  AudioVolumeDown: 'voldown',
+  AudioVolumeMute: 'mute',
+  MediaPlayPause: 'play',
+  MediaTrackNext: 'next',
+  MediaTrackPrevious: 'prev',
+  MediaStop: 'stop',
+  LaunchCalculator: 'calc',
+  LaunchMail: 'mail',
+  BrowserHome: 'browser',
+};
+
+const MOUSE_BTNS = ['left', 'middle', 'right', 'back', 'forward'];
+const PC_MODS = new Set(['ctrl', 'rctrl', 'shift', 'rshift', 'alt', 'ralt', 'win', 'rwin']);
+const isMac = /Macintosh|Mac OS/.test(navigator.userAgent);
+
+const pcStage = $('pcStage');
+const pc = {
+  active: false,
+  entering: false,
+  fullscreen: false,
+  kbdLocked: false,
+  lockedAt: 0,
+  lastExitAt: 0,
+  notice: '',
+  noticeTimer: null,
+};
+const pcAcc = { dx: 0, dy: 0, wx: 0, wy: 0 };
+const pcHeldKeys = new Set();
+const pcHeldBtns = new Set();
+let pcPumpBusy = false;
+
+$('pcSens').value = store.vkmPcSens || 1;
+$('pcSensVal').textContent = (+$('pcSens').value).toFixed(1);
+$('pcSens').oninput = () => {
+  $('pcSensVal').textContent = (+$('pcSens').value).toFixed(1);
+  store.vkmPcSens = $('pcSens').value;
+};
+if ('vkmPcRaw' in store) $('pcRaw').checked = store.vkmPcRaw === '1';
+$('pcRaw').onchange = () => { store.vkmPcRaw = $('pcRaw').checked ? '1' : '0'; };
+if ('vkmPcWheelRev' in store) $('pcWheelRev').checked = store.vkmPcWheelRev === '1';
+$('pcWheelRev').onchange = () => { store.vkmPcWheelRev = $('pcWheelRev').checked ? '1' : '0'; };
+
+function clampInt(v, lo, hi) {
+  const n = Math.trunc(v);
+  return n < lo ? lo : (n > hi ? hi : n);
+}
+
+function wheelSteps(delta, mode) {
+  if (!delta) return 0;
+  if (mode === 1) return Math.abs(delta) < 3 ? Math.sign(delta) : delta / 3;   // lines
+  if (mode === 2) return delta * 5;                                          // pages
+  if (Math.abs(delta) >= 40) {                                               // discrete mouse notch
+    return Math.sign(delta) * Math.max(1, Math.round(Math.abs(delta) / 100));
+  }
+  return delta / 40;                                                         // smooth trackpad
+}
+
+function pcRenderHud() {
+  const hud = $('pcHud');
+  if (!hud) return;
+  hud.textContent = '';
+  if (!pc.active) return;
+  const items = [];
+  for (const b of pcHeldBtns) items.push('鼠标:' + b);
+  for (const k of pcHeldKeys) items.push(k);
+  if (!items.length) {
+    const s = document.createElement('span');
+    s.className = 'pc-key muted';
+    s.textContent = '无按键按住';
+    hud.appendChild(s);
+    return;
+  }
+  for (const label of items) {
+    const s = document.createElement('span');
+    s.className = 'pc-key';
+    s.textContent = label;
+    hud.appendChild(s);
+  }
+}
+
+function pcShowNotice(msg) {
+  pc.notice = msg || '';
+  clearTimeout(pc.noticeTimer);
+  if (pc.notice) {
+    pc.noticeTimer = setTimeout(() => { pc.notice = ''; pcUpdateUi(); }, 5000);
+  }
+  pcUpdateUi();
+}
+
+function pcUpdateUi() {
+  pcStage.classList.toggle('captured', pc.active);
+  $('btnPcFullscreen').disabled = !dev.connected || pc.active;
+  $('btnPcRelease').disabled = !dev.connected;
+
+  if (!dev.connected) {
+    pill('pcState', '未连接');
+    $('pcStageTitle').textContent = '请先连接设备';
+    $('pcStageDesc').textContent = '用顶部「网络」(WiFi) 或「USB 串口」(CH343) 连上板子后，点击这里即可直接用本机鼠标和键盘控制目标电脑。';
+  } else if (pc.active) {
+    pill('pcState', pc.kbdLocked ? '全屏接管（系统键已锁）' : (pc.fullscreen ? '全屏接管中' : '接管中'), 'ok');
+    $('pcStageTitle').textContent = '正在直接控制目标电脑';
+    $('pcStageDesc').textContent = pc.kbdLocked
+      ? '已锁定系统快捷键（Alt+Tab / Ctrl+W / Esc 等均会转发）。长按 Esc 约 1.5 秒退出控制。'
+      : '物理键盘与鼠标已接管（按 Esc 退出控制）。';
+  } else {
+    pill('pcState', '待机', 'ok');
+    $('pcStageTitle').textContent = '点击此处开始直接控制';
+    $('pcStageDesc').textContent = '鼠标移动/五键/滚轮与物理键盘将直通发往目标电脑（按 Esc 退出）。点右上角「全屏接管」可在支持的浏览器下连 Alt+Tab / Ctrl+W / Esc 一并转发。';
+  }
+
+  let notice = pc.notice;
+  if (!notice && dev.connected && dev.kind === 'serial' && !dev.viaUart) {
+    notice = '提示：当前连接的是原生 USB 口（本机控制自己），接管键鼠会直接操作本机；控制另一台电脑请改用 WiFi「网络」或 CH343「USB 串口」。';
+  }
+  $('pcNotice').textContent = notice;
+  pcRenderHud();
+}
+
+function pcPump() {
+  if (pcPumpBusy || !pc.active || !dev.connected) return;
+  const dx = clampInt(pcAcc.dx, -32767, 32767);
+  const dy = clampInt(pcAcc.dy, -32767, 32767);
+  let cmd = null;
+  if (dx || dy) {
+    pcAcc.dx -= dx;
+    pcAcc.dy -= dy;
+    cmd = `move ${dx} ${dy}`;
+  } else {
+    const wy = clampInt(pcAcc.wy, -10, 10);
+    const wx = clampInt(pcAcc.wx, -10, 10);
+    if (wy || wx) {
+      pcAcc.wy -= wy;
+      pcAcc.wx -= wx;
+      cmd = wx ? `scroll ${wy} ${wx}` : `scroll ${wy}`;
+    }
+  }
+  if (!cmd) return;
+  pcPumpBusy = true;
+  send(cmd, { quiet: true }).catch(() => {}).finally(() => {
+    pcPumpBusy = false;
+    pcPump();
+  });
+}
+
+function pcFlushMove() {
+  if (!dev.connected) return;
+  const dx = clampInt(pcAcc.dx, -32767, 32767);
+  const dy = clampInt(pcAcc.dy, -32767, 32767);
+  if (!dx && !dy) return;
+  pcAcc.dx -= dx;
+  pcAcc.dy -= dy;
+  send(`move ${dx} ${dy}`, { quiet: true }).catch(() => {});
+}
+
+async function lockPointer(el, raw) {
+  const opts = raw ? { unadjustedMovement: true } : undefined;
+  try {
+    const res = opts ? el.requestPointerLock(opts) : el.requestPointerLock();
+    if (res && typeof res.then === 'function') await res;
+    return true;
+  } catch (e) {
+    if (raw && (e.name === 'NotSupportedError' || e.name === 'TypeError')) {
+      try {
+        const res = el.requestPointerLock();
+        if (res && typeof res.then === 'function') await res;
+        return true;
+      } catch (e2) {
+        return e2;
+      }
+    }
+    return e;
+  }
+}
+
+function pcActivate() {
+  if (pc.active) return;
+  pc.active = true;
+  pc.lockedAt = performance.now();
+  pc.fullscreen = document.fullscreenElement === pcStage;
+  pcAcc.dx = pcAcc.dy = pcAcc.wx = pcAcc.wy = 0;
+  pcUpdateUi();
+}
+
+function pcExit(sendRelease = true) {
+  const wasActive = pc.active || pc.fullscreen || pc.kbdLocked || pcHeldKeys.size || pcHeldBtns.size;
+  if (pc.active) pc.lastExitAt = performance.now();
+  pc.active = false;
+  pc.fullscreen = false;
+  pc.kbdLocked = false;
+  pc.entering = false;
+  pcAcc.dx = pcAcc.dy = pcAcc.wx = pcAcc.wy = 0;
+  pcHeldKeys.clear();
+  pcHeldBtns.clear();
+
+  try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch {}
+  try { if (document.pointerLockElement === pcStage) document.exitPointerLock(); } catch {}
+  try { if (document.fullscreenElement === pcStage) document.exitFullscreen(); } catch {}
+
+  pcUpdateUi();
+  if (wasActive && sendRelease && dev.connected) {
+    send('release', { quiet: true }).catch(() => {});
+    setTimeout(refreshInfo, 150);
+  }
+}
+
+async function pcEnter(fullscreen) {
+  if (!dev.connected) { log('err', '请先连接设备'); return; }
+  if (pc.active || pc.entering) return;
+  pc.entering = true;
+  pcShowNotice('');
+  try {
+    if (fullscreen && document.fullscreenElement !== pcStage) {
+      await pcStage.requestFullscreen();
+    }
+    const ok = await lockPointer(pcStage, $('pcRaw').checked);
+    if (ok !== true) {
+      pcShowNotice(ok.name === 'SecurityError'
+        ? '刚按 Esc 退出，浏览器冷却约 1 秒，请稍后再点击接管'
+        : '无法锁定鼠标：' + ok.message);
+      if (document.fullscreenElement === pcStage) {
+        try { await document.exitFullscreen(); } catch {}
+      }
+      return;
+    }
+    pc.fullscreen = document.fullscreenElement === pcStage;
+    if (pc.fullscreen && navigator.keyboard && navigator.keyboard.lock) {
+      try {
+        await navigator.keyboard.lock();
+        pc.kbdLocked = true;
+      } catch {
+        pc.kbdLocked = false;
+      }
+    } else {
+      pc.kbdLocked = false;
+    }
+    if (document.pointerLockElement === pcStage) pcActivate();
+  } catch (e) {
+    pcShowNotice('进入控制失败：' + e.message);
+    if (document.fullscreenElement === pcStage) {
+      try { await document.exitFullscreen(); } catch {}
+    }
+  } finally {
+    pc.entering = false;
+    pcUpdateUi();
+  }
+}
+
+pcStage.addEventListener('click', () => {
+  if (pc.active || pc.entering) return;
+  if (!dev.connected) { log('err', '请先连接设备'); return; }
+  pcEnter(false);
+});
+$('btnPcFullscreen').onclick = () => pcEnter(true);
+$('btnPcRelease').onclick = () => {
+  pcHeldKeys.clear();
+  pcHeldBtns.clear();
+  pcAcc.dx = pcAcc.dy = pcAcc.wx = pcAcc.wy = 0;
+  pcRenderHud();
+  act('release');
+};
+
+document.querySelectorAll('[data-pc-key]').forEach((b) => {
+  b.onclick = () => act('key ' + b.dataset.pcKey);
+});
+$('pcTextSend').onclick = () => {
+  let t = $('pcText').value;
+  if ($('pcTextEnter').checked) t += '\n';
+  if (!t) return;
+  act(textCommands(t));
+  $('pcText').select();
+};
+$('pcText').onkeydown = (e) => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault();
+    $('pcTextSend').click();
+  }
+};
+
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement === pcStage) {
+    if (dev.connected) pcActivate();
+    else try { document.exitPointerLock(); } catch {}
+  } else if (pc.active) {
+    pcExit(true);
+  }
+});
+document.addEventListener('pointerlockerror', () => {
+  if (pc.entering) return;
+  pc.kbdLocked = false;
+  try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch {}
+  if (document.fullscreenElement === pcStage) {
+    try { document.exitFullscreen(); } catch {}
+  }
+  pcShowNotice('鼠标锁定失败（如刚按 Esc 退出，浏览器会冷却约 1 秒，请稍后再试）');
+});
+document.addEventListener('fullscreenchange', () => {
+  if (pc.fullscreen && document.fullscreenElement !== pcStage) {
+    pcExit(true);
+  } else if (pc.active) {
+    pc.fullscreen = document.fullscreenElement === pcStage;
+    pcUpdateUi();
+  }
+});
+window.addEventListener('blur', () => { if (pc.active) pcExit(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && pc.active) pcExit(true); });
+
+window.addEventListener('mousemove', (e) => {
+  if (!pc.active) return;
+  if (performance.now() - pc.lockedAt < 30 &&
+      (Math.abs(e.movementX) > 200 || Math.abs(e.movementY) > 200)) {
+    return;
+  }
+  const sens = +$('pcSens').value || 1;
+  pcAcc.dx += e.movementX * sens;
+  pcAcc.dy += e.movementY * sens;
+  pcPump();
+});
+window.addEventListener('mousedown', (e) => {
+  if (!pc.active) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const btn = MOUSE_BTNS[e.button];
+  if (!btn || pcHeldBtns.has(btn)) return;
+  pcFlushMove();
+  pcHeldBtns.add(btn);
+  pcRenderHud();
+  send('mdown ' + btn, { quiet: true }).catch(() => {});
+}, { capture: true });
+window.addEventListener('mouseup', (e) => {
+  if (!pc.active) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const btn = MOUSE_BTNS[e.button];
+  if (!btn || !pcHeldBtns.delete(btn)) return;
+  pcFlushMove();
+  pcRenderHud();
+  send('mup ' + btn, { quiet: true }).catch(() => {});
+}, { capture: true });
+window.addEventListener('contextmenu', (e) => { if (pc.active) e.preventDefault(); }, { capture: true });
+window.addEventListener('auxclick', (e) => { if (pc.active) e.preventDefault(); }, { capture: true });
+window.addEventListener('wheel', (e) => {
+  if (!pc.active) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const sy = wheelSteps(e.deltaY, e.deltaMode);
+  const sx = wheelSteps(e.deltaX, e.deltaMode);
+  const rev = $('pcWheelRev').checked;
+  pcAcc.wy += rev ? sy : -sy;
+  pcAcc.wx += rev ? -sx : sx;
+  pcPump();
+}, { passive: false, capture: true });
+
+window.addEventListener('keydown', (e) => {
+  if (!pc.active) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  const media = MEDIA_CODE_MAP[e.code];
+  if (media) {
+    if (!e.repeat) send('media ' + media, { quiet: true }).catch(() => {});
+    return;
+  }
+
+  const key = CODE_MAP[e.code];
+  if (!key) return;
+
+  if (isMac && e.code === 'CapsLock') {
+    if (!e.repeat) send('key capslock', { quiet: true }).catch(() => {});
+    return;
+  }
+
+  if (e.repeat || pcHeldKeys.has(key)) return;
+  pcHeldKeys.add(key);
+  pcRenderHud();
+  send('down ' + key, { quiet: true }).catch(() => {});
+}, { capture: true });
+
+window.addEventListener('keyup', (e) => {
+  if (!pc.active) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (MEDIA_CODE_MAP[e.code]) return;
+
+  const key = CODE_MAP[e.code];
+  if (!key) return;
+
+  if (isMac && e.code === 'CapsLock') {
+    send('key capslock', { quiet: true }).catch(() => {});
+    return;
+  }
+
+  if (e.code === 'PrintScreen' && !pcHeldKeys.has(key)) {
+    send('key printscreen', { quiet: true }).catch(() => {});
+    return;
+  }
+
+  if (pcHeldKeys.delete(key)) {
+    send('up ' + key, { quiet: true }).catch(() => {});
+  }
+
+  if (isMac && (e.code === 'MetaLeft' || e.code === 'MetaRight' || e.code === 'OSLeft' || e.code === 'OSRight')) {
+    for (const held of [...pcHeldKeys]) {
+      if (!PC_MODS.has(held)) {
+        pcHeldKeys.delete(held);
+        send('up ' + held, { quiet: true }).catch(() => {});
+      }
+    }
+  }
+  pcRenderHud();
+}, { capture: true });
+
+/* ================= UI mode (phone / pc) ================= */
+
+function setUiMode(mode) {
+  if (mode !== 'phone' && mode !== 'pc') mode = isMobile ? 'phone' : 'pc';
+  if (mode !== 'pc') pcExit(true);
+  store.vkmUiMode = mode;
+  document.body.classList.toggle('mode-phone', mode === 'phone');
+  document.body.classList.toggle('mode-pc', mode === 'pc');
+  $('modePhone').classList.toggle('active', mode === 'phone');
+  $('modePc').classList.toggle('active', mode === 'pc');
+}
+$('modePhone').onclick = () => setUiMode('phone');
+$('modePc').onclick = () => setUiMode('pc');
+
 /* ================= collapsible cards ================= */
 
 // Remember which cards/sub-sections the user opened.
@@ -1153,7 +1731,11 @@ $('btnClear').onclick = () => { $('log').textContent = ''; };
 $('btnStop').onclick = () => stop();
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { e.preventDefault(); stop(); }
+  if (e.key === 'Escape') {
+    if (pc.active || performance.now() - pc.lastExitAt < 300) return;
+    e.preventDefault();
+    stop();
+  }
 });
 
 $('btnConnect').onclick = async () => {
@@ -1212,6 +1794,9 @@ const syncKind = () => {
 };
 $('connKind').onchange = syncKind;
 syncKind();
+
+setUiMode(store.vkmUiMode || (isMobile ? 'phone' : 'pc'));
+pcUpdateUi();
 
 // Phone, or opened from the board: controlling another machine, no window to switch to.
 $('delaySec').value = store.vkmDelay ?? ((servedByDevice || isMobile) ? 0 : 3);
