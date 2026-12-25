@@ -1,8 +1,8 @@
 {
   "project": "game-assets-hub",
-  "updated_at": "2026-12-25T12:46:40Z",
-  "total_assets": 1,
-  "total_web_bytes": 2033856,
+  "updated_at": "2026-12-25T13:02:23Z",
+  "total_assets": 2,
+  "total_web_bytes": 3844892,
   "assets": [
     {
       "id": "stylized_prop_treasure_chest",
@@ -41,6 +41,48 @@
       },
       "drive_path": "MyDrive/GameAssets/assets/stylized_prop_treasure_chest/",
       "notes": "纯云端 Microsoft TRELLIS (MIT, 1024px 贴图) 升级重建资产（Colab A100/L4 缺卡时段使用官方免费 ZeroGPU 中转）",
+      "has_3d": true,
+      "has_video": true,
+      "has_concept": true
+    },
+    {
+      "id": "stylized_prop_arcane_lantern",
+      "title": "奇幻符文魔法提灯",
+      "name_en": "Stylized Fantasy Arcane Lantern",
+      "category": "prop",
+      "category_label": "道具",
+      "style": "stylized_fantasy",
+      "style_label": "风格化奇幻",
+      "tags": [
+        "提灯",
+        "符文",
+        "青铜",
+        "水晶",
+        "TRELLIS",
+        "PBR"
+      ],
+      "prompt_image": "Isolated single stylized fantasy ornate arcane lantern with weathered bronze metal frame, carved runic stone base, curved top ring handle, and glowing turquoise crystal core inside, 3/4 isometric studio view, centered, full object visible without cropping, pure neutral light gray studio background, bright even 360-degree diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, ultra detailed textures",
+      "prompt_video": "Complete full 360-degree continuous smooth turntable rotation of the isolated fantasy arcane lantern returning to the exact starting angle within 8 seconds, plain neutral light gray studio background, bright even 360-degree wrap-around softbox studio lighting illuminating front, sides, and back equally with zero dark shadows, steady eye-level camera",
+      "generator": "Google Flow (Nano Banana 3 + Veo 3.1 Lite) + Microsoft TRELLIS (1024px UV Textured GLB)",
+      "license": "MIT (TRELLIS)",
+      "created_at": "2026-12-25",
+      "files": {
+        "concept": "assets/stylized_prop_arcane_lantern/concept.jpg",
+        "model_web": "assets/stylized_prop_arcane_lantern/model_web.glb",
+        "turntable": "assets/stylized_prop_arcane_lantern/turntable.mp4"
+      },
+      "stats": {
+        "triangles": 12217,
+        "vertices": 9664,
+        "raw_triangles": 12217,
+        "raw_vertices": 9664,
+        "raw_size_bytes": 1811036,
+        "web_size_bytes": 1811036,
+        "concept_size_bytes": 110533,
+        "turntable_size_bytes": 2974462
+      },
+      "drive_path": "MyDrive/GameAssets/assets/stylized_prop_arcane_lantern/",
+      "notes": "纯云端 Flow (首尾同帧完整360°环绕柔光) -> Takeout Add to Drive -> Colab 归档 -> TRELLIS 全流程实测资产",
       "has_3d": true,
       "has_video": true,
       "has_concept": true
