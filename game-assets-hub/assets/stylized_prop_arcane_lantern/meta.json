@@ -16,23 +16,41 @@
   ],
   "prompt_image": "Isolated single stylized fantasy ornate arcane lantern with weathered bronze metal frame, carved runic stone base, curved top ring handle, and glowing turquoise crystal core inside, 3/4 isometric studio view, centered, full object visible without cropping, pure neutral light gray studio background, bright even 360-degree diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, ultra detailed textures",
   "input_mode": "single_image",
-  "generator": "Google Flow (Nano Banana 3) + Microsoft TRELLIS (1024px UV Textured GLB)",
-  "license": "MIT (TRELLIS)",
+  "generator": "Google Flow (Nano Banana 3) + Colab L4 TRELLIS.2-4B (1024_cascade, 2048px Full PBR)",
+  "license": "MIT (TRELLIS.2-4B)",
   "created_at": "2026-12-25",
   "files": {
     "concept": "assets/stylized_prop_arcane_lantern/concept.jpg",
     "model_web": "assets/stylized_prop_arcane_lantern/model_web.glb"
   },
   "stats": {
-    "triangles": 12217,
-    "vertices": 9664,
-    "raw_triangles": 12217,
-    "raw_vertices": 9664,
-    "raw_size_bytes": 1811036,
-    "web_size_bytes": 1811036,
-    "concept_size_bytes": 110533
+    "triangles": 43769,
+    "vertices": 33256,
+    "raw_triangles": 188788,
+    "raw_vertices": 128454,
+    "raw_size_bytes": 18222444,
+    "web_size_bytes": 2714960,
+    "concept_size_bytes": 110533,
+    "real_height_m": 0.55,
+    "dimensions_m": [
+      0.233,
+      0.55,
+      0.233
+    ]
   },
-  "raw_archive": "MyDrive/GameAssets/assets/stylized_prop_arcane_lantern/",
+  "raw_archive": "github-release:raw-assets/stylized_prop_arcane_lantern_raw.glb",
   "drive_path": "MyDrive/GameAssets/assets/stylized_prop_arcane_lantern/",
-  "notes": "v1 纯云端 Flow -> Takeout Add to Drive -> Colab 归档 -> TRELLIS 单图实测资产（已按 v2 规范移除冗余 360° 视频）"
+  "notes": "v1 纯云端 Flow -> Takeout Add to Drive -> Colab 归档 -> TRELLIS 单图实测资产（已按 v2 规范移除冗余 360° 视频）",
+  "engine_used": "trellis2-gpu",
+  "pbr_channels": [
+    "baseColor",
+    "metallicRoughness"
+  ],
+  "real_height_m": 0.55,
+  "dimensions_m": [
+    0.233,
+    0.55,
+    0.233
+  ],
+  "pivot": "bottom_center"
 }
