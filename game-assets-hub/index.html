@@ -237,6 +237,7 @@
     }
     .badge.b-3d { color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
     .badge.b-mv { color: var(--accent); border-color: rgba(96, 165, 250, 0.45); }
+    .badge.b-anim { color: #c084fc; border-color: rgba(192, 132, 252, 0.5); }
     .badge.b-pbr { color: var(--amber); border-color: rgba(251, 191, 36, 0.45); }
 
     .card-body {
@@ -537,6 +538,7 @@
           </div>
         </div>
         <div class="viewer-controls" id="controls-3d">
+          <button class="btn primary" id="btn-interact" style="display:none;">触发互动</button>
           <button class="btn active" id="btn-autorotate">自动旋转</button>
           <button class="btn" id="btn-clay">白模</button>
           <button class="btn" id="btn-wireframe">线框模式</button>
@@ -602,6 +604,9 @@
       currentAsset: null,
       wireframe: false,
       clay: false,
+      interacting: false,
+      hingeOpen: false,
+      hingeCurrentAngle: 0,
       autoRotate: true,
       lightPreset: 'studio',
     };
@@ -625,6 +630,9 @@
     // Three.js viewer setup
     let renderer, scene, camera, controls, keyLight, fillLight, rimLight, hemiLight, camLight, gridHelper;
     let currentModel = null;
+    let mixer = null;
+    let interactActions = [];
+    const clock = new THREE.Clock();
     const clayMaterial = new THREE.MeshStandardMaterial({
       color: 0xcbd5e1,
       roughness: 0.72,
@@ -695,7 +703,21 @@
         animStarted = true;
         const loop = () => {
           requestAnimationFrame(loop);
+          const dt = Math.min(clock.getDelta(), 0.1);
           if (document.getElementById('modal-backdrop').classList.contains('open')) {
+            if (mixer && state.interacting) {
+              mixer.update(dt);
+            }
+            const inter = state.currentAsset?.interaction;
+            if (inter && inter.type === 'hinge_toggle' && currentModel && !interactActions.length) {
+              const targetRad = state.hingeOpen ? THREE.MathUtils.degToRad(inter.angle_deg || 90) : 0;
+              state.hingeCurrentAngle = THREE.MathUtils.lerp(state.hingeCurrentAngle, targetRad, Math.min(1, dt * 6));
+              const piv = currentModel.getObjectByName(inter.target_node || 'mover_pivot');
+              if (piv) {
+                const ax = inter.axis || 'y';
+                piv.rotation[ax] = state.hingeCurrentAngle;
+              }
+            }
             controls.update();
             renderer.render(scene, camera);
           }
@@ -808,6 +830,14 @@
     }
 
     function disposeCurrentModel() {
+      if (mixer) {
+        mixer.stopAllAction();
+        mixer = null;
+      }
+      interactActions = [];
+      state.interacting = false;
+      state.hingeOpen = false;
+      state.hingeCurrentAngle = 0;
       if (!currentModel || !scene) return;
       scene.remove(currentModel);
       const disposed = new Set();
@@ -883,6 +913,27 @@
           scene.add(root);
           currentModel = root;
 
+          // Wire up baked glTF 2.0 animations or hinge_toggle interaction
+          const inter = state.currentAsset?.interaction;
+          const btnInteract = document.getElementById('btn-interact');
+          if (gltf.animations && gltf.animations.length > 0 && !(inter && inter.type === 'hinge_toggle')) {
+            mixer = new THREE.AnimationMixer(root);
+            interactActions = gltf.animations.map((clip) => {
+              const act = mixer.clipAction(clip);
+              act.setLoop(THREE.LoopRepeat, Infinity);
+              return act;
+            });
+          }
+          if (btnInteract) {
+            if (inter || interactActions.length > 0) {
+              btnInteract.style.display = 'inline-flex';
+              btnInteract.textContent = inter?.label || '触发互动';
+              btnInteract.classList.remove('active');
+            } else {
+              btnInteract.style.display = 'none';
+            }
+          }
+
           const fitBox = new THREE.Box3().setFromObject(root);
           const fitCenter = fitBox.getCenter(new THREE.Vector3());
           defaultTarget.copy(fitCenter);
@@ -926,9 +977,17 @@
 
       const s = asset.stats || {};
       const inputModeLabel = asset.input_mode === 'multiview_4' ? '正/右/背/左 4 视图' : '单图输入';
+      const dimsLabel = Array.isArray(asset.dimensions_m) && asset.dimensions_m.length === 3
+        ? `${asset.dimensions_m[0]} × ${asset.dimensions_m[1]} × ${asset.dimensions_m[2]} m`
+        : (asset.real_height_m ? `高 ${asset.real_height_m} m` : '1.0 m (标准单位)');
+      const interactLabel = asset.interaction
+        ? `${asset.interaction.label || asset.interaction.type} (glTF 2.0 动画)`
+        : '静态网格';
       const rows = [
         ['风格 / 类别', `${asset.style_label || asset.style || '-'} / ${asset.category_label || asset.category || '-'}`],
         ['面数 / 顶点', `${fmtNum(s.triangles)} tris / ${fmtNum(s.vertices)} verts`],
+        ['真实尺寸', dimsLabel],
+        ['互动动画', interactLabel],
         ['输入模式', inputModeLabel],
         ['网页包体积', fmtBytes(s.web_size_bytes)],
         ['高模归档', asset.raw_archive || asset.drive_path || '-'],
@@ -983,6 +1042,10 @@
 
     function closeModal() {
       document.getElementById('modal-backdrop').classList.remove('open');
+      state.interacting = false;
+      state.hingeOpen = false;
+      const btnInteract = document.getElementById('btn-interact');
+      if (btnInteract) btnInteract.classList.remove('active');
       state.currentAsset = null;
     }
 
@@ -1045,6 +1108,7 @@
             <div class="badges">
               ${files.model_web ? `<span class="badge b-3d">3D GLB</span>` : ''}
               ${files.multiview ? `<span class="badge b-mv">4视图</span>` : ''}
+              ${(a.interactive || a.interaction) ? `<span class="badge b-anim">可互动</span>` : ''}
               ${((a.pbr_channels && a.pbr_channels.length > 0) || (a.tags || []).includes('PBR')) ? `<span class="badge b-pbr">PBR</span>` : ''}
             </div>
           </div>
@@ -1053,7 +1117,7 @@
             <p class="card-sub">${a.style_label || a.style || ''} · ${a.category_label || a.category || ''}</p>
             <div class="card-tags">${(a.tags || []).slice(0, 4).map((t) => `<span class="tag">#${t}</span>`).join('')}</div>
             <div class="card-meta">
-              <span>${s.triangles ? `${fmtNum(s.triangles)} tris` : '待生成'}</span>
+              <span>${s.triangles ? `${fmtNum(s.triangles)} tris` : '待生成'}${a.real_height_m ? ` · ${a.real_height_m}m` : ''}</span>
               <span>${fmtBytes(s.web_size_bytes)}</span>
             </div>
           </div>
@@ -1078,6 +1142,28 @@
     document.querySelectorAll('[data-tab]').forEach((b) => {
       b.onclick = () => switchTab(b.dataset.tab);
     });
+    document.getElementById('btn-interact').onclick = () => {
+      const btn = document.getElementById('btn-interact');
+      const inter = state.currentAsset?.interaction;
+      if (inter && inter.type === 'hinge_toggle' && !interactActions.length) {
+        state.hingeOpen = !state.hingeOpen;
+        btn.classList.toggle('active', state.hingeOpen);
+        btn.textContent = state.hingeOpen ? '复位' : (inter.label || '触发互动');
+        return;
+      }
+      if (!interactActions.length) return;
+      state.interacting = !state.interacting;
+      btn.classList.toggle('active', state.interacting);
+      btn.textContent = state.interacting ? '停止互动' : (inter?.label || '触发互动');
+      for (const act of interactActions) {
+        if (state.interacting) {
+          act.paused = false;
+          if (!act.isRunning()) act.reset().play();
+        } else {
+          act.paused = true;
+        }
+      }
+    };
     document.getElementById('btn-autorotate').onclick = (e) => {
       state.autoRotate = !state.autoRotate;
       e.target.classList.toggle('active', state.autoRotate);

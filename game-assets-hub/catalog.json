@@ -1,7 +1,7 @@
 {
   "project": "game-assets-hub",
   "schema_version": 2,
-  "updated_at": "2026-12-25T13:41:27Z",
+  "updated_at": "2026-12-25T13:58:23Z",
   "total_assets": 3,
   "total_web_bytes": 5997444,
   "assets": [
@@ -43,7 +43,8 @@
       "notes": "纯云端 Microsoft TRELLIS (MIT, 1024px 贴图) 升级重建资产（Colab A100/L4 缺卡时段使用官方免费 ZeroGPU 中转）",
       "has_3d": true,
       "has_multiview": false,
-      "has_concept": true
+      "has_concept": true,
+      "has_interaction": false
     },
     {
       "id": "stylized_prop_arcane_lantern",
@@ -84,7 +85,8 @@
       "notes": "v1 纯云端 Flow -> Takeout Add to Drive -> Colab 归档 -> TRELLIS 单图实测资产（已按 v2 规范移除冗余 360° 视频）",
       "has_3d": true,
       "has_multiview": false,
-      "has_concept": true
+      "has_concept": true,
+      "has_interaction": false
     },
     {
       "id": "stylized_prop_alchemist_backpack",
@@ -130,7 +132,8 @@
       "notes": "v2 纯云端四视图多视角管线首个验收资产（零 Takeout、零假 360 视频、GitHub Release 高模归档）",
       "has_3d": true,
       "has_multiview": true,
-      "has_concept": true
+      "has_concept": true,
+      "has_interaction": false
     }
   ]
 }
