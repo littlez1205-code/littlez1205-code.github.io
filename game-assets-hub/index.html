@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Assets Hub · 个人 3D 游戏美术资产库</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-panel: #121722;
+      --bg-card: #161c2a;
+      --bg-hover: #1c2436;
+      --border: #263047;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 0%, #152036 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 14, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .stat-pill b { color: var(--text); font-weight: 600; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: #3b4b6e; text-decoration: none; }
+    .btn.active, .btn.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #dbeafe;
+    }
+    .btn.primary:hover { background: rgba(96, 165, 250, 0.24); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 24px 0 18px;
+    }
+
+    .search-box {
+      flex: 1 1 260px;
+      max-width: 400px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .chip:hover { color: var(--text); border-color: #3b4b6e; }
+    .chip.active {
+      color: #dbeafe;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      padding-bottom: 60px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #3b82f6;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: #0f141e;
+      overflow: hidden;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      backdrop-filter: blur(8px);
+      background: rgba(11, 14, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .badge.b-3d { color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+    .badge.b-video { color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+
+    .card-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .tag {
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .card-meta {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 20px;
+      background: var(--bg-panel);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 13, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(1160px, 100%);
+      height: min(86vh, 780px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+    }
+
+    @media (max-width: 860px) {
+      .modal {
+        grid-template-columns: 1fr;
+        grid-template-rows: 46vh 1fr;
+        height: 92vh;
+      }
+    }
+
+    .viewer-pane {
+      position: relative;
+      background: #0d111a;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .viewer-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-group { display: flex; gap: 6px; }
+
+    .viewer-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #canvas-container, #concept-view, #video-view {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+    #canvas-container.active, #concept-view.active, #video-view.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #concept-view img, #video-view video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .viewer-status {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      pointer-events: none;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .viewer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 14, 20, 0.7);
+    }
+
+    .info-pane {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-left: 1px solid var(--border);
+    }
+    .info-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .info-head h2 { margin: 0; font-size: 19px; }
+    .info-head p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .close-btn:hover { background: var(--bg-hover); }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .meta-table td {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: top;
+    }
+    .meta-table td:first-child { color: var(--muted); width: 96px; white-space: nowrap; padding-right: 12px; }
+    .meta-table td:last-child { word-break: break-word; overflow-wrap: anywhere; }
+
+    .prompt-box {
+      background: #0d111a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="logo">3D</div>
+        <div>
+          <h1>Game Assets Hub</h1>
+          <p>Google Flow + Takeout/Drive + Colab 3D + Three.js</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="stat-pill" id="stat-count">资产: <b>0</b></div>
+        <div class="stat-pill" id="stat-size">网页包总量: <b>0 MB</b></div>
+        <a class="btn" href="../">返回主页</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="search-box">
+        <input id="search-input" type="search" placeholder="搜索资产名称、标签、风格..." />
+      </div>
+      <div class="chips" id="filter-chips"></div>
+    </div>
+
+    <div class="grid" id="asset-grid">
+      <div class="empty">正在加载资产索引...</div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="viewer-pane">
+        <div class="viewer-tabs">
+          <div class="tab-group">
+            <button class="btn active" data-tab="3d" id="tab-3d">3D 模型</button>
+            <button class="btn" data-tab="concept" id="tab-concept">概念图</button>
+            <button class="btn" data-tab="video" id="tab-video">Flow 360° 视频</button>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">拖拽旋转 · 滚轮缩放 · 右键平移</span>
+        </div>
+        <div class="viewer-stage">
+          <div id="canvas-container" class="active">
+            <div class="viewer-status" id="viewer-status">准备加载模型...</div>
+          </div>
+          <div id="concept-view">
+            <img id="concept-img" alt="概念图" />
+          </div>
+          <div id="video-view">
+            <video id="turntable-video" controls loop muted playsinline></video>
+          </div>
+        </div>
+        <div class="viewer-controls" id="controls-3d">
+          <button class="btn active" id="btn-autorotate">自动旋转</button>
+          <button class="btn" id="btn-wireframe">线框模式</button>
+          <button class="btn active" data-light="studio">棚拍光</button>
+          <button class="btn" data-light="warm">暖光</button>
+          <button class="btn" data-light="dark">暗光</button>
+          <button class="btn" id="btn-reset">重置视角</button>
+        </div>
+      </div>
+
+      <div class="info-pane">
+        <div class="info-head">
+          <div>
+            <h2 id="m-title">资产名称</h2>
+            <p id="m-sub"></p>
+          </div>
+          <button class="close-btn" id="btn-close" aria-label="关闭">×</button>
+        </div>
+
+        <div class="card-tags" id="m-tags"></div>
+
+        <table class="meta-table" id="m-meta"></table>
+
+        <div>
+          <div class="section-label">生图 Prompt</div>
+          <div class="prompt-box" id="m-prompt-img"></div>
+        </div>
+
+        <div id="m-prompt-vid-wrap" style="display:none;">
+          <div class="section-label">Flow 视频 Prompt</div>
+          <div class="prompt-box" id="m-prompt-vid"></div>
+        </div>
+
+        <div class="action-row">
+          <a class="btn primary" id="btn-download-glb" download>下载 model_web.glb</a>
+          <button class="btn" id="btn-copy-code">复制 Three.js 加载代码</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+    const state = {
+      assets: [],
+      filter: 'ALL',
+      query: '',
+      currentAsset: null,
+      wireframe: false,
+      autoRotate: true,
+      lightPreset: 'studio',
+    };
+
+    const fmtBytes = (b) => {
+      if (!b && b !== 0) return '-';
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / 1024 / 1024).toFixed(2)} MB`;
+    };
+    const fmtNum = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : '-');
+
+    const showToast = (msg) => {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    };
+
+    // Three.js viewer setup
+    let renderer, scene, camera, controls, keyLight, fillLight, rimLight, hemiLight, gridHelper;
+    let currentModel = null;
+    let defaultCamPos = new THREE.Vector3(2.4, 1.8, 2.8);
+    let defaultTarget = new THREE.Vector3(0, 0.5, 0);
+    let animStarted = false;
+
+    const canvasContainer = document.getElementById('canvas-container');
+    const viewerStatus = document.getElementById('viewer-status');
+
+    function initViewer() {
+      if (renderer) return;
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      canvasContainer.insertBefore(renderer.domElement, viewerStatus);
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0d111a);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+      camera = new THREE.PerspectiveCamera(42, 1, 0.05, 100);
+      camera.position.copy(defaultCamPos);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.autoRotate = state.autoRotate;
+      controls.autoRotateSpeed = 1.6;
+      controls.target.copy(defaultTarget);
+
+      hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.85);
+      scene.add(hemiLight);
+
+      keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+      keyLight.position.set(4, 6, 4);
+      scene.add(keyLight);
+
+      fillLight = new THREE.DirectionalLight(0x93c5fd, 0.9);
+      fillLight.position.set(-4, 3, 2);
+      scene.add(fillLight);
+
+      rimLight = new THREE.DirectionalLight(0xc4b5fd, 0.8);
+      rimLight.position.set(0, 3, -5);
+      scene.add(rimLight);
+
+      gridHelper = new THREE.GridHelper(6, 12, 0x334155, 0x1e293b);
+      scene.add(gridHelper);
+
+      const ro = new ResizeObserver(resizeViewer);
+      ro.observe(canvasContainer);
+      resizeViewer();
+      applyLightPreset(state.lightPreset);
+
+      if (!animStarted) {
+        animStarted = true;
+        const loop = () => {
+          requestAnimationFrame(loop);
+          if (document.getElementById('modal-backdrop').classList.contains('open')) {
+            controls.update();
+            renderer.render(scene, camera);
+          }
+        };
+        loop();
+      }
+    }
+
+    function resizeViewer() {
+      if (!renderer) return;
+      const w = Math.max(10, canvasContainer.clientWidth);
+      const h = Math.max(10, canvasContainer.clientHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function applyLightPreset(preset) {
+      state.lightPreset = preset;
+      document.querySelectorAll('[data-light]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.light === preset);
+      });
+      if (!scene) return;
+      if (preset === 'studio') {
+        scene.background.setHex(0x0d111a);
+        keyLight.color.setHex(0xffffff); keyLight.intensity = 2.0;
+        fillLight.color.setHex(0x93c5fd); fillLight.intensity = 0.9;
+        rimLight.color.setHex(0xc4b5fd); rimLight.intensity = 0.8;
+        hemiLight.intensity = 0.85;
+        renderer.toneMappingExposure = 1.05;
+      } else if (preset === 'warm') {
+        scene.background.setHex(0x16120e);
+        keyLight.color.setHex(0xffd6a5); keyLight.intensity = 2.6;
+        fillLight.color.setHex(0xfde68a); fillLight.intensity = 0.7;
+        rimLight.color.setHex(0x93c5fd); rimLight.intensity = 0.6;
+        hemiLight.intensity = 0.7;
+        renderer.toneMappingExposure = 1.1;
+      } else {
+        scene.background.setHex(0x05070b);
+        keyLight.color.setHex(0x93c5fd); keyLight.intensity = 1.2;
+        fillLight.color.setHex(0x334155); fillLight.intensity = 0.35;
+        rimLight.color.setHex(0x60a5fa); rimLight.intensity = 1.8;
+        hemiLight.intensity = 0.25;
+        renderer.toneMappingExposure = 0.95;
+      }
+    }
+
+    function setWireframe(on) {
+      state.wireframe = on;
+      document.getElementById('btn-wireframe').classList.toggle('active', on);
+      if (!currentModel) return;
+      currentModel.traverse((obj) => {
+        if (obj.isMesh && obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => { m.wireframe = on; m.needsUpdate = true; });
+        }
+      });
+    }
+
+    function resetCamera() {
+      if (!camera || !controls) return;
+      camera.position.copy(defaultCamPos);
+      controls.target.copy(defaultTarget);
+      controls.update();
+    }
+
+    function disposeCurrentModel() {
+      if (!currentModel || !scene) return;
+      scene.remove(currentModel);
+      currentModel.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.geometry?.dispose?.();
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) {
+              m[key]?.dispose?.();
+            }
+            m.dispose?.();
+          });
+        }
+      });
+      currentModel = null;
+    }
+
+    const gltfLoader = new GLTFLoader();
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
+    gltfLoader.setDRACOLoader(dracoLoader);
+    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+    function loadModel(url) {
+      initViewer();
+      disposeCurrentModel();
+      viewerStatus.style.display = 'grid';
+      viewerStatus.textContent = '正在加载 3D 模型...';
+
+      gltfLoader.load(
+        url,
+        (gltf) => {
+          const root = gltf.scene;
+          const box = new THREE.Box3().setFromObject(root);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+          const scale = 1.6 / maxDim;
+
+          root.scale.setScalar(scale);
+          root.position.set(
+            -center.x * scale,
+            -box.min.y * scale,
+            -center.z * scale
+          );
+
+          // Apply wireframe if active
+          if (state.wireframe) {
+            root.traverse((o) => {
+              if (o.isMesh && o.material) {
+                const mats = Array.isArray(o.material) ? o.material : [o.material];
+                mats.forEach((m) => { m.wireframe = true; });
+              }
+            });
+          }
+
+          scene.add(root);
+          currentModel = root;
+
+          const fitBox = new THREE.Box3().setFromObject(root);
+          const fitCenter = fitBox.getCenter(new THREE.Vector3());
+          defaultTarget.copy(fitCenter);
+          defaultCamPos.set(fitCenter.x + 2.1, fitCenter.y + 1.35, fitCenter.z + 2.3);
+          resetCamera();
+          resizeViewer();
+          viewerStatus.style.display = 'none';
+        },
+        (xhr) => {
+          if (xhr.total) {
+            const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+            viewerStatus.textContent = `正在加载 3D 模型... ${pct}%`;
+          }
+        },
+        (err) => {
+          console.error('Failed to load GLB:', err);
+          viewerStatus.textContent = '模型加载失败，请检查文件或网络。';
+        }
+      );
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('[data-tab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      document.getElementById('canvas-container').classList.toggle('active', tab === '3d');
+      document.getElementById('concept-view').classList.toggle('active', tab === 'concept');
+      document.getElementById('video-view').classList.toggle('active', tab === 'video');
+      document.getElementById('controls-3d').style.display = tab === '3d' ? 'flex' : 'none';
+      const vid = document.getElementById('turntable-video');
+      if (tab === 'video') {
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+      if (tab === '3d') resizeViewer();
+    }
+
+    function openModal(asset) {
+      state.currentAsset = asset;
+      document.getElementById('m-title').textContent = asset.title || asset.id;
+      document.getElementById('m-sub').textContent = `${asset.name_en || ''} · ${asset.id}`;
+
+      const tagsEl = document.getElementById('m-tags');
+      tagsEl.innerHTML = (asset.tags || []).map((t) => `<span class="tag">#${t}</span>`).join('');
+
+      const s = asset.stats || {};
+      const rows = [
+        ['风格 / 类别', `${asset.style_label || asset.style || '-'} / ${asset.category_label || asset.category || '-'}`],
+        ['面数 / 顶点', `${fmtNum(s.triangles)} tris / ${fmtNum(s.vertices)} verts`],
+        ['网页包体积', fmtBytes(s.web_size_bytes)],
+        ['母版体积', s.raw_size_bytes ? fmtBytes(s.raw_size_bytes) : '存放在 Google Drive'],
+        ['生成链路', asset.generator || '-'],
+        ['许可协议', asset.license || '-'],
+        ['Drive 归档', asset.drive_path || '-'],
+        ['入库日期', asset.created_at || '-'],
+      ];
+      document.getElementById('m-meta').innerHTML = rows
+        .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`)
+        .join('');
+
+      document.getElementById('m-prompt-img').textContent = asset.prompt_image || '—';
+      const vidWrap = document.getElementById('m-prompt-vid-wrap');
+      if (asset.prompt_video) {
+        vidWrap.style.display = 'block';
+        document.getElementById('m-prompt-vid').textContent = asset.prompt_video;
+      } else {
+        vidWrap.style.display = 'none';
+      }
+
+      const files = asset.files || {};
+      const dlBtn = document.getElementById('btn-download-glb');
+      if (files.model_web) {
+        dlBtn.style.display = 'inline-flex';
+        dlBtn.href = files.model_web;
+        dlBtn.download = `${asset.id}.glb`;
+      } else {
+        dlBtn.style.display = 'none';
+      }
+
+      const tab3d = document.getElementById('tab-3d');
+      const tabConcept = document.getElementById('tab-concept');
+      const tabVideo = document.getElementById('tab-video');
+      tab3d.style.display = files.model_web ? 'inline-flex' : 'none';
+      tabConcept.style.display = files.concept ? 'inline-flex' : 'none';
+      tabVideo.style.display = files.turntable ? 'inline-flex' : 'none';
+
+      if (files.concept) document.getElementById('concept-img').src = files.concept;
+      if (files.turntable) document.getElementById('turntable-video').src = files.turntable;
+
+      document.getElementById('modal-backdrop').classList.add('open');
+
+      if (files.model_web) {
+        switchTab('3d');
+        loadModel(files.model_web);
+      } else if (files.concept) {
+        switchTab('concept');
+      } else if (files.turntable) {
+        switchTab('video');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+      document.getElementById('turntable-video').pause();
+      state.currentAsset = null;
+    }
+
+    function renderChips() {
+      const cats = new Map([['ALL', '全部']]);
+      for (const a of state.assets) {
+        if (a.category) cats.set(a.category, a.category_label || a.category);
+        if (a.style) cats.set(`style:${a.style}`, a.style_label || a.style);
+      }
+      const chipsEl = document.getElementById('filter-chips');
+      chipsEl.innerHTML = '';
+      for (const [key, label] of cats.entries()) {
+        const btn = document.createElement('button');
+        btn.className = `chip ${state.filter === key ? 'active' : ''}`;
+        btn.textContent = label;
+        btn.onclick = () => {
+          state.filter = key;
+          renderChips();
+          renderGrid();
+        };
+        chipsEl.appendChild(btn);
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('asset-grid');
+      const q = state.query.trim().toLowerCase();
+      const filtered = state.assets.filter((a) => {
+        if (state.filter !== 'ALL') {
+          if (state.filter.startsWith('style:')) {
+            if (`style:${a.style}` !== state.filter) return false;
+          } else if (a.category !== state.filter) {
+            return false;
+          }
+        }
+        if (q) {
+          const hay = [
+            a.id, a.title, a.name_en, a.style_label, a.category_label,
+            ...(a.tags || []),
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">暂无匹配的资产。</div>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      for (const a of filtered) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const files = a.files || {};
+        const s = a.stats || {};
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            ${files.concept ? `<img src="${files.concept}" alt="${a.title}" loading="lazy" />` : `<div class="thumb-placeholder">无概念图</div>`}
+            <div class="badges">
+              ${files.model_web ? `<span class="badge b-3d">3D GLB</span>` : ''}
+              ${files.turntable ? `<span class="badge b-video">360° 视频</span>` : ''}
+            </div>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${a.title || a.id}</h3>
+            <p class="card-sub">${a.style_label || a.style || ''} · ${a.category_label || a.category || ''}</p>
+            <div class="card-tags">${(a.tags || []).slice(0, 4).map((t) => `<span class="tag">#${t}</span>`).join('')}</div>
+            <div class="card-meta">
+              <span>${s.triangles ? `${fmtNum(s.triangles)} tris` : '待生成'}</span>
+              <span>${fmtBytes(s.web_size_bytes)}</span>
+            </div>
+          </div>
+        `;
+        card.onclick = () => openModal(a);
+        grid.appendChild(card);
+      }
+    }
+
+    // Event bindings
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.query = e.target.value;
+      renderGrid();
+    });
+    document.getElementById('btn-close').onclick = closeModal;
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+    document.querySelectorAll('[data-tab]').forEach((b) => {
+      b.onclick = () => switchTab(b.dataset.tab);
+    });
+    document.getElementById('btn-autorotate').onclick = (e) => {
+      state.autoRotate = !state.autoRotate;
+      e.target.classList.toggle('active', state.autoRotate);
+      if (controls) controls.autoRotate = state.autoRotate;
+    };
+    document.getElementById('btn-wireframe').onclick = () => setWireframe(!state.wireframe);
+    document.querySelectorAll('[data-light]').forEach((b) => {
+      b.onclick = () => applyLightPreset(b.dataset.light);
+    });
+    document.getElementById('btn-reset').onclick = resetCamera;
+    document.getElementById('btn-copy-code').onclick = async () => {
+      if (!state.currentAsset?.files?.model_web) return;
+      const fullUrl = new URL(state.currentAsset.files.model_web, location.href).href;
+      const snippet = [
+        `import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';`,
+        `import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';`,
+        ``,
+        `const loader = new GLTFLoader();`,
+        `loader.setMeshoptDecoder(MeshoptDecoder);`,
+        `loader.load('${fullUrl}', (gltf) => {`,
+        `  scene.add(gltf.scene);`,
+        `});`,
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(snippet);
+        showToast('已复制 Three.js 加载代码');
+      } catch {
+        showToast('复制失败，请手动查看控制台');
+      }
+    };
+
+    // Bootstrap catalog
+    async function boot() {
+      try {
+        const res = await fetch(`./catalog.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.assets = data.assets || [];
+        document.getElementById('stat-count').innerHTML = `资产: <b>${state.assets.length}</b>`;
+        document.getElementById('stat-size').innerHTML = `网页包总量: <b>${fmtBytes(data.total_web_bytes || 0)}</b>`;
+        renderChips();
+        renderGrid();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('asset-grid').innerHTML =
+          '<div class="empty">无法读取 catalog.json。如果是在本地打开，请用 <code>python3 -m http.server -d site 8080</code> 启动预览。</div>';
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

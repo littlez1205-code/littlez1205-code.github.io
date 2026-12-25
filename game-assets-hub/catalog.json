@@ -1,0 +1,48 @@
+{
+  "project": "game-assets-hub",
+  "updated_at": "2026-12-25T08:48:21Z",
+  "total_assets": 1,
+  "total_web_bytes": 500872,
+  "assets": [
+    {
+      "id": "stylized_prop_treasure_chest",
+      "title": "中世纪镶金宝箱",
+      "name_en": "Medieval Ornate Treasure Chest",
+      "category": "prop",
+      "category_label": "道具",
+      "style": "stylized_fantasy",
+      "style_label": "风格化奇幻",
+      "tags": [
+        "宝箱",
+        "金属",
+        "奇幻",
+        "TripoSR"
+      ],
+      "prompt_image": "Isolated single medieval fantasy ornate wooden treasure chest with gold metal trim, brass lock, and glowing blue sapphire gem on the clasp, closed lid, 3/4 isometric studio view, centered, full object visible without cropping, pure neutral light gray studio background, soft even diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, ultra detailed textures",
+      "prompt_video": "Slow smooth 360-degree studio turntable rotation of the isolated medieval treasure chest on a plain neutral light gray background, constant soft diffuse lighting, steady camera, showcasing all four sides cleanly",
+      "generator": "Google Flow (Nano Banana 3 + Veo 3.1 Lite) + Colab T4 TripoSR",
+      "license": "MIT (TripoSR)",
+      "created_at": "2026-12-25",
+      "files": {
+        "concept": "assets/stylized_prop_treasure_chest/concept.jpg",
+        "model_web": "assets/stylized_prop_treasure_chest/model_web.glb",
+        "turntable": "assets/stylized_prop_treasure_chest/turntable.mp4"
+      },
+      "stats": {
+        "triangles": 25000,
+        "vertices": 12495,
+        "raw_triangles": 169084,
+        "raw_vertices": 84544,
+        "raw_size_bytes": 3382688,
+        "web_size_bytes": 500872,
+        "concept_size_bytes": 148693,
+        "turntable_size_bytes": 3920411
+      },
+      "drive_path": "MyDrive/GameAssets/assets/stylized_prop_treasure_chest/",
+      "notes": "首批纯云端 Takeout -> Google Drive -> Colab T4 TripoSR 全链路验证资产",
+      "has_3d": true,
+      "has_video": true,
+      "has_concept": true
+    }
+  ]
+}
