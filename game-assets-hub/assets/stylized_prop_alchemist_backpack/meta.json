@@ -1,0 +1,43 @@
+{
+  "id": "stylized_prop_alchemist_backpack",
+  "title": "奇幻炼金冒险背包",
+  "name_en": "Stylized Fantasy Alchemist Backpack",
+  "category": "prop",
+  "category_label": "道具",
+  "style": "stylized_fantasy",
+  "style_label": "风格化奇幻",
+  "tags": [
+    "背包",
+    "炼金",
+    "皮革",
+    "多视角",
+    "PBR"
+  ],
+  "input_mode": "multiview_4",
+  "prompt_image": "Isolated single stylized fantasy alchemist adventurer backpack made of worn brown leather with ornate brass buckles, rolled parchment map tied on the right side, glowing emerald glass potion vial hanging on the left side, wooden support frame and padded leather shoulder straps on the back, 3/4 isometric studio view, centered, full object visible without cropping, pure solid neutral light gray studio background, bright even diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, ultra detailed textures",
+  "prompt_multiview": "2x2 orthographic turnaround character-sheet grid of the EXACT same stylized fantasy alchemist adventurer backpack from the reference image, showing four distinct orthogonal angles arranged strictly in a 2x2 grid: top-left exact straight-on front view showing brass buckles and leather flap, top-right exact 90-degree right side profile showing rolled parchment map, bottom-left exact 180-degree back view showing wooden frame and padded leather shoulder straps, bottom-right exact 270-degree left side profile showing glowing emerald glass potion vial. Identical scale, proportions, colors, and alignment across all four quadrants, centered within each quadrant with comfortable margin, pure solid flat neutral light gray background, uniform flat diffuse studio lighting with zero ground shadows, strictly NO text, NO labels, NO letters, NO arrows, NO borders, NO dividing lines",
+  "generator": "Google Flow (Nano Banana 3 四视图) + Microsoft TRELLIS Multi-View (1024px UV GLB)",
+  "engine_used": "trellis-mv",
+  "license": "MIT (TRELLIS)",
+  "pbr_channels": [
+    "baseColor"
+  ],
+  "created_at": "2026-12-25",
+  "files": {
+    "model_web": "assets/stylized_prop_alchemist_backpack/model_web.glb",
+    "concept": "assets/stylized_prop_alchemist_backpack/concept.jpg",
+    "multiview": "assets/stylized_prop_alchemist_backpack/multiview.jpg"
+  },
+  "stats": {
+    "triangles": 32541,
+    "vertices": 24020,
+    "raw_triangles": 32541,
+    "raw_vertices": 24020,
+    "raw_size_bytes": 2152552,
+    "web_size_bytes": 2152552,
+    "concept_size_bytes": 437164,
+    "multiview_size_bytes": 589200
+  },
+  "raw_archive": "github-release:raw-assets/stylized_prop_alchemist_backpack_raw.glb",
+  "notes": "v2 纯云端四视图多视角管线首个验收资产（零 Takeout、零假 360 视频、GitHub Release 高模归档）"
+}
