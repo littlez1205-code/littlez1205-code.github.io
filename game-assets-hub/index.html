@@ -236,7 +236,8 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
     .badge.b-3d { color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
-    .badge.b-video { color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+    .badge.b-mv { color: var(--accent); border-color: rgba(96, 165, 250, 0.45); }
+    .badge.b-pbr { color: var(--amber); border-color: rgba(251, 191, 36, 0.45); }
 
     .card-body {
       padding: 13px 14px 14px;
@@ -347,19 +348,19 @@
       min-height: 0;
       overflow: hidden;
     }
-    #canvas-container, #concept-view, #video-view {
+    #canvas-container, #concept-view, #multiview-view {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       display: none;
     }
-    #canvas-container.active, #concept-view.active, #video-view.active {
+    #canvas-container.active, #concept-view.active, #multiview-view.active {
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    #concept-view img, #video-view video {
+    #concept-view img, #multiview-view img {
       max-width: 100%;
       max-height: 100%;
       object-fit: contain;
@@ -489,7 +490,7 @@
         <div class="logo">3D</div>
         <div>
           <h1>Game Assets Hub</h1>
-          <p>Google Flow + Takeout/Drive + Colab 3D + Three.js</p>
+          <p>Flow 四视图 · 多视角 3D 重建 · Game-Ready QA 展示库</p>
         </div>
       </div>
       <div class="header-right">
@@ -519,8 +520,8 @@
         <div class="viewer-tabs">
           <div class="tab-group">
             <button class="btn active" data-tab="3d" id="tab-3d">3D 模型</button>
-            <button class="btn" data-tab="concept" id="tab-concept">概念图</button>
-            <button class="btn" data-tab="video" id="tab-video">Flow 360° 视频</button>
+            <button class="btn" data-tab="multiview" id="tab-multiview">四视图对照</button>
+            <button class="btn" data-tab="concept" id="tab-concept">主概念图</button>
           </div>
           <span style="font-size:11px;color:var(--muted);">拖拽旋转 · 滚轮缩放 · 右键平移</span>
         </div>
@@ -528,16 +529,24 @@
           <div id="canvas-container" class="active">
             <div class="viewer-status" id="viewer-status">准备加载模型...</div>
           </div>
-          <div id="concept-view">
-            <img id="concept-img" alt="概念图" />
+          <div id="multiview-view">
+            <img id="multiview-img" alt="正交四视图设定稿" />
           </div>
-          <div id="video-view">
-            <video id="turntable-video" controls loop muted playsinline></video>
+          <div id="concept-view">
+            <img id="concept-img" alt="主概念图" />
           </div>
         </div>
         <div class="viewer-controls" id="controls-3d">
           <button class="btn active" id="btn-autorotate">自动旋转</button>
+          <button class="btn" id="btn-clay">白模</button>
           <button class="btn" id="btn-wireframe">线框模式</button>
+          <span style="width:1px;height:18px;background:var(--border);align-self:center;margin:0 2px;"></span>
+          <button class="btn" data-view="front">前</button>
+          <button class="btn" data-view="right">右</button>
+          <button class="btn" data-view="back">后</button>
+          <button class="btn" data-view="left">左</button>
+          <button class="btn" data-view="top">顶</button>
+          <span style="width:1px;height:18px;background:var(--border);align-self:center;margin:0 2px;"></span>
           <button class="btn active" data-light="studio">棚拍光</button>
           <button class="btn" data-light="warm">暖光</button>
           <button class="btn" data-light="dark">暗光</button>
@@ -559,13 +568,13 @@
         <table class="meta-table" id="m-meta"></table>
 
         <div>
-          <div class="section-label">生图 Prompt</div>
+          <div class="section-label">主概念图 Prompt</div>
           <div class="prompt-box" id="m-prompt-img"></div>
         </div>
 
-        <div id="m-prompt-vid-wrap" style="display:none;">
-          <div class="section-label">Flow 视频 Prompt</div>
-          <div class="prompt-box" id="m-prompt-vid"></div>
+        <div id="m-prompt-mv-wrap" style="display:none;">
+          <div class="section-label">四视图 Prompt</div>
+          <div class="prompt-box" id="m-prompt-mv"></div>
         </div>
 
         <div class="action-row">
@@ -592,6 +601,7 @@
       query: '',
       currentAsset: null,
       wireframe: false,
+      clay: false,
       autoRotate: true,
       lightPreset: 'studio',
     };
@@ -615,6 +625,11 @@
     // Three.js viewer setup
     let renderer, scene, camera, controls, keyLight, fillLight, rimLight, hemiLight, camLight, gridHelper;
     let currentModel = null;
+    const clayMaterial = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      roughness: 0.72,
+      metalness: 0.0,
+    });
     let defaultCamPos = new THREE.Vector3(2.4, 1.8, 2.8);
     let defaultTarget = new THREE.Vector3(0, 0.5, 0);
     let animStarted = false;
@@ -736,6 +751,8 @@
     function setWireframe(on) {
       state.wireframe = on;
       document.getElementById('btn-wireframe').classList.toggle('active', on);
+      clayMaterial.wireframe = on;
+      clayMaterial.needsUpdate = true;
       if (!currentModel) return;
       currentModel.traverse((obj) => {
         if (obj.isMesh && obj.material) {
@@ -743,6 +760,43 @@
           mats.forEach((m) => { m.wireframe = on; m.needsUpdate = true; });
         }
       });
+    }
+
+    function setClay(on) {
+      state.clay = on;
+      document.getElementById('btn-clay').classList.toggle('active', on);
+      clayMaterial.wireframe = state.wireframe;
+      clayMaterial.needsUpdate = true;
+      if (!currentModel) return;
+      currentModel.traverse((obj) => {
+        if (!obj.isMesh) return;
+        if (on) {
+          if (!obj.userData._origMat) obj.userData._origMat = obj.material;
+          obj.material = clayMaterial;
+        } else if (obj.userData._origMat) {
+          obj.material = obj.userData._origMat;
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => { m.wireframe = state.wireframe; m.needsUpdate = true; });
+        }
+      });
+    }
+
+    function setCameraView(view) {
+      if (!camera || !controls) return;
+      state.autoRotate = false;
+      controls.autoRotate = false;
+      document.getElementById('btn-autorotate').classList.remove('active');
+      const cx = defaultTarget.x;
+      const cy = defaultTarget.y;
+      const cz = defaultTarget.z;
+      const dist = 2.6;
+      if (view === 'front') camera.position.set(cx, cy + 0.15, cz + dist);
+      else if (view === 'back') camera.position.set(cx, cy + 0.15, cz - dist);
+      else if (view === 'right') camera.position.set(cx + dist, cy + 0.15, cz);
+      else if (view === 'left') camera.position.set(cx - dist, cy + 0.15, cz);
+      else if (view === 'top') camera.position.set(cx, cy + dist, cz + 0.01);
+      controls.target.copy(defaultTarget);
+      controls.update();
     }
 
     function resetCamera() {
@@ -755,17 +809,25 @@
     function disposeCurrentModel() {
       if (!currentModel || !scene) return;
       scene.remove(currentModel);
+      const disposed = new Set();
       currentModel.traverse((obj) => {
         if (obj.isMesh) {
           obj.geometry?.dispose?.();
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          mats.forEach((m) => {
-            if (!m) return;
-            for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) {
-              m[key]?.dispose?.();
-            }
-            m.dispose?.();
-          });
+          const candidates = [];
+          if (obj.userData._origMat) candidates.push(obj.userData._origMat);
+          if (obj.material) candidates.push(obj.material);
+          for (const raw of candidates) {
+            const mats = Array.isArray(raw) ? raw : [raw];
+            mats.forEach((m) => {
+              if (!m || m === clayMaterial || disposed.has(m)) return;
+              disposed.add(m);
+              for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) {
+                m[key]?.dispose?.();
+              }
+              m.dispose?.();
+            });
+          }
+          delete obj.userData._origMat;
         }
       });
       currentModel = null;
@@ -839,20 +901,15 @@
         b.classList.toggle('active', b.dataset.tab === tab);
       });
       document.getElementById('canvas-container').classList.toggle('active', tab === '3d');
+      document.getElementById('multiview-view').classList.toggle('active', tab === 'multiview');
       document.getElementById('concept-view').classList.toggle('active', tab === 'concept');
-      document.getElementById('video-view').classList.toggle('active', tab === 'video');
       document.getElementById('controls-3d').style.display = tab === '3d' ? 'flex' : 'none';
-      const vid = document.getElementById('turntable-video');
-      if (tab === 'video') {
-        vid.play().catch(() => {});
-      } else {
-        vid.pause();
-      }
       if (tab === '3d') resizeViewer();
     }
 
     function openModal(asset) {
       state.currentAsset = asset;
+      setClay(false);
       document.getElementById('m-title').textContent = asset.title || asset.id;
       document.getElementById('m-sub').textContent = `${asset.name_en || ''} · ${asset.id}`;
 
@@ -860,14 +917,15 @@
       tagsEl.innerHTML = (asset.tags || []).map((t) => `<span class="tag">#${t}</span>`).join('');
 
       const s = asset.stats || {};
+      const inputModeLabel = asset.input_mode === 'multiview_4' ? '正/右/背/左 4 视图' : '单图输入';
       const rows = [
         ['风格 / 类别', `${asset.style_label || asset.style || '-'} / ${asset.category_label || asset.category || '-'}`],
         ['面数 / 顶点', `${fmtNum(s.triangles)} tris / ${fmtNum(s.vertices)} verts`],
+        ['输入模式', inputModeLabel],
         ['网页包体积', fmtBytes(s.web_size_bytes)],
-        ['母版体积', s.raw_size_bytes ? fmtBytes(s.raw_size_bytes) : '存放在 Google Drive'],
-        ['生成链路', asset.generator || '-'],
+        ['高模归档', asset.raw_archive || asset.drive_path || '-'],
+        ['生成引擎', asset.generator || '-'],
         ['许可协议', asset.license || '-'],
-        ['Drive 归档', asset.drive_path || '-'],
         ['入库日期', asset.created_at || '-'],
       ];
       document.getElementById('m-meta').innerHTML = rows
@@ -875,12 +933,12 @@
         .join('');
 
       document.getElementById('m-prompt-img').textContent = asset.prompt_image || '—';
-      const vidWrap = document.getElementById('m-prompt-vid-wrap');
-      if (asset.prompt_video) {
-        vidWrap.style.display = 'block';
-        document.getElementById('m-prompt-vid').textContent = asset.prompt_video;
+      const mvWrap = document.getElementById('m-prompt-mv-wrap');
+      if (asset.prompt_multiview) {
+        mvWrap.style.display = 'block';
+        document.getElementById('m-prompt-mv').textContent = asset.prompt_multiview;
       } else {
-        vidWrap.style.display = 'none';
+        mvWrap.style.display = 'none';
       }
 
       const files = asset.files || {};
@@ -894,30 +952,29 @@
       }
 
       const tab3d = document.getElementById('tab-3d');
+      const tabMv = document.getElementById('tab-multiview');
       const tabConcept = document.getElementById('tab-concept');
-      const tabVideo = document.getElementById('tab-video');
       tab3d.style.display = files.model_web ? 'inline-flex' : 'none';
+      tabMv.style.display = files.multiview ? 'inline-flex' : 'none';
       tabConcept.style.display = files.concept ? 'inline-flex' : 'none';
-      tabVideo.style.display = files.turntable ? 'inline-flex' : 'none';
 
+      if (files.multiview) document.getElementById('multiview-img').src = files.multiview;
       if (files.concept) document.getElementById('concept-img').src = files.concept;
-      if (files.turntable) document.getElementById('turntable-video').src = files.turntable;
 
       document.getElementById('modal-backdrop').classList.add('open');
 
       if (files.model_web) {
         switchTab('3d');
         loadModel(files.model_web);
+      } else if (files.multiview) {
+        switchTab('multiview');
       } else if (files.concept) {
         switchTab('concept');
-      } else if (files.turntable) {
-        switchTab('video');
       }
     }
 
     function closeModal() {
       document.getElementById('modal-backdrop').classList.remove('open');
-      document.getElementById('turntable-video').pause();
       state.currentAsset = null;
     }
 
@@ -979,7 +1036,8 @@
             ${files.concept ? `<img src="${files.concept}" alt="${a.title}" loading="lazy" />` : `<div class="thumb-placeholder">无概念图</div>`}
             <div class="badges">
               ${files.model_web ? `<span class="badge b-3d">3D GLB</span>` : ''}
-              ${files.turntable ? `<span class="badge b-video">360° 视频</span>` : ''}
+              ${files.multiview ? `<span class="badge b-mv">4视图</span>` : ''}
+              ${((a.pbr_channels && a.pbr_channels.length > 0) || (a.tags || []).includes('PBR')) ? `<span class="badge b-pbr">PBR</span>` : ''}
             </div>
           </div>
           <div class="card-body">
@@ -1017,7 +1075,11 @@
       e.target.classList.toggle('active', state.autoRotate);
       if (controls) controls.autoRotate = state.autoRotate;
     };
+    document.getElementById('btn-clay').onclick = () => setClay(!state.clay);
     document.getElementById('btn-wireframe').onclick = () => setWireframe(!state.wireframe);
+    document.querySelectorAll('[data-view]').forEach((b) => {
+      b.onclick = () => setCameraView(b.dataset.view);
+    });
     document.querySelectorAll('[data-light]').forEach((b) => {
       b.onclick = () => applyLightPreset(b.dataset.light);
     });

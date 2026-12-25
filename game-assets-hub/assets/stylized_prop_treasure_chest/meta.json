@@ -14,14 +14,13 @@
     "PBR"
   ],
   "prompt_image": "Isolated single medieval fantasy ornate wooden treasure chest with gold metal trim, brass lock, and glowing blue sapphire gem on the clasp, closed lid, 3/4 isometric studio view, centered, full object visible without cropping, pure neutral light gray studio background, soft even diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, ultra detailed textures",
-  "prompt_video": "Slow smooth 360-degree studio turntable rotation of the isolated medieval treasure chest on a plain neutral light gray background, constant soft diffuse lighting, steady camera, showcasing all four sides cleanly",
+  "input_mode": "single_image",
   "generator": "Google Flow + Microsoft TRELLIS (1024px UV Textured GLB)",
   "license": "MIT (TRELLIS)",
   "created_at": "2026-12-25",
   "files": {
     "concept": "assets/stylized_prop_treasure_chest/concept.jpg",
-    "model_web": "assets/stylized_prop_treasure_chest/model_web.glb",
-    "turntable": "assets/stylized_prop_treasure_chest/turntable.mp4"
+    "model_web": "assets/stylized_prop_treasure_chest/model_web.glb"
   },
   "stats": {
     "triangles": 27511,
@@ -31,6 +30,7 @@
     "raw_size_bytes": 2033856,
     "web_size_bytes": 2033856
   },
+  "raw_archive": "MyDrive/GameAssets/assets/stylized_prop_treasure_chest/",
   "drive_path": "MyDrive/GameAssets/assets/stylized_prop_treasure_chest/",
   "notes": "纯云端 Microsoft TRELLIS (MIT, 1024px 贴图) 升级重建资产（Colab A100/L4 缺卡时段使用官方免费 ZeroGPU 中转）"
 }

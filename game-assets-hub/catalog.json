@@ -1,6 +1,7 @@
 {
   "project": "game-assets-hub",
-  "updated_at": "2026-12-25T13:02:23Z",
+  "schema_version": 2,
+  "updated_at": "2026-12-25T13:33:24Z",
   "total_assets": 2,
   "total_web_bytes": 3844892,
   "assets": [
@@ -20,14 +21,13 @@
         "PBR"
       ],
       "prompt_image": "Isolated single medieval fantasy ornate wooden treasure chest with gold metal trim, brass lock, and glowing blue sapphire gem on the clasp, closed lid, 3/4 isometric studio view, centered, full object visible without cropping, pure neutral light gray studio background, soft even diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, ultra detailed textures",
-      "prompt_video": "Slow smooth 360-degree studio turntable rotation of the isolated medieval treasure chest on a plain neutral light gray background, constant soft diffuse lighting, steady camera, showcasing all four sides cleanly",
+      "input_mode": "single_image",
       "generator": "Google Flow + Microsoft TRELLIS (1024px UV Textured GLB)",
       "license": "MIT (TRELLIS)",
       "created_at": "2026-12-25",
       "files": {
         "concept": "assets/stylized_prop_treasure_chest/concept.jpg",
-        "model_web": "assets/stylized_prop_treasure_chest/model_web.glb",
-        "turntable": "assets/stylized_prop_treasure_chest/turntable.mp4"
+        "model_web": "assets/stylized_prop_treasure_chest/model_web.glb"
       },
       "stats": {
         "triangles": 27511,
@@ -36,13 +36,13 @@
         "raw_vertices": 20779,
         "raw_size_bytes": 2033856,
         "web_size_bytes": 2033856,
-        "concept_size_bytes": 148693,
-        "turntable_size_bytes": 3920411
+        "concept_size_bytes": 148693
       },
+      "raw_archive": "MyDrive/GameAssets/assets/stylized_prop_treasure_chest/",
       "drive_path": "MyDrive/GameAssets/assets/stylized_prop_treasure_chest/",
       "notes": "纯云端 Microsoft TRELLIS (MIT, 1024px 贴图) 升级重建资产（Colab A100/L4 缺卡时段使用官方免费 ZeroGPU 中转）",
       "has_3d": true,
-      "has_video": true,
+      "has_multiview": false,
       "has_concept": true
     },
     {
@@ -62,14 +62,13 @@
         "PBR"
       ],
       "prompt_image": "Isolated single stylized fantasy ornate arcane lantern with weathered bronze metal frame, carved runic stone base, curved top ring handle, and glowing turquoise crystal core inside, 3/4 isometric studio view, centered, full object visible without cropping, pure neutral light gray studio background, bright even 360-degree diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, ultra detailed textures",
-      "prompt_video": "Complete full 360-degree continuous smooth turntable rotation of the isolated fantasy arcane lantern returning to the exact starting angle within 8 seconds, plain neutral light gray studio background, bright even 360-degree wrap-around softbox studio lighting illuminating front, sides, and back equally with zero dark shadows, steady eye-level camera",
-      "generator": "Google Flow (Nano Banana 3 + Veo 3.1 Lite) + Microsoft TRELLIS (1024px UV Textured GLB)",
+      "input_mode": "single_image",
+      "generator": "Google Flow (Nano Banana 3) + Microsoft TRELLIS (1024px UV Textured GLB)",
       "license": "MIT (TRELLIS)",
       "created_at": "2026-12-25",
       "files": {
         "concept": "assets/stylized_prop_arcane_lantern/concept.jpg",
-        "model_web": "assets/stylized_prop_arcane_lantern/model_web.glb",
-        "turntable": "assets/stylized_prop_arcane_lantern/turntable.mp4"
+        "model_web": "assets/stylized_prop_arcane_lantern/model_web.glb"
       },
       "stats": {
         "triangles": 12217,
@@ -78,13 +77,13 @@
         "raw_vertices": 9664,
         "raw_size_bytes": 1811036,
         "web_size_bytes": 1811036,
-        "concept_size_bytes": 110533,
-        "turntable_size_bytes": 2974462
+        "concept_size_bytes": 110533
       },
+      "raw_archive": "MyDrive/GameAssets/assets/stylized_prop_arcane_lantern/",
       "drive_path": "MyDrive/GameAssets/assets/stylized_prop_arcane_lantern/",
-      "notes": "纯云端 Flow (首尾同帧完整360°环绕柔光) -> Takeout Add to Drive -> Colab 归档 -> TRELLIS 全流程实测资产",
+      "notes": "v1 纯云端 Flow -> Takeout Add to Drive -> Colab 归档 -> TRELLIS 单图实测资产（已按 v2 规范移除冗余 360° 视频）",
       "has_3d": true,
-      "has_video": true,
+      "has_multiview": false,
       "has_concept": true
     }
   ]
