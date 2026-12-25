@@ -1,0 +1,76 @@
+{
+  "id": "stylized_env_runic_windmill",
+  "title": "奇幻符文风车塔",
+  "name_en": "Stylized Fantasy Runic Windmill Tower",
+  "category": "environment",
+  "category_label": "场景",
+  "style": "stylized_fantasy",
+  "style_label": "风格化奇幻",
+  "tags": [
+    "风车",
+    "建筑",
+    "场景",
+    "多视角",
+    "可互动",
+    "PBR"
+  ],
+  "input_mode": "multiview_4",
+  "parts": [
+    "base",
+    "mover"
+  ],
+  "real_height_m": 5.665,
+  "dimensions_m": [
+    3.816,
+    5.665,
+    3.154
+  ],
+  "pivot": "bottom_center",
+  "interactive": true,
+  "has_baked_animation": true,
+  "interaction": {
+    "type": "spin",
+    "target_node": "mover_pivot",
+    "axis": "z",
+    "angle_deg": 90.0,
+    "duration_s": 5.0,
+    "label": "启动风车旋转",
+    "anchor_m": [
+      0.0,
+      3.74,
+      1.144
+    ]
+  },
+  "prompt_image": "Isolated single stylized fantasy stone and weathered timber runic windmill tower with blue slate conical roof, carved glowing cyan rune stones around the arched wooden door, stone base plinth, and a large 4-blade wooden cross-frame canvas windmill sail rotor mounted on the upper front hub, 3/4 isometric studio view, centered, full building visible without cropping, pure solid neutral light gray studio background, bright even diffuse studio lighting with no harsh shadows, stylized PBR game environment asset concept art, crisp clean silhouette, ultra detailed textures",
+  "prompt_multiview": "2x2 orthographic turnaround architectural reference grid of the EXACT same stylized fantasy stone and timber runic windmill tower from the reference image, strictly WITHOUT the windmill sails or blades (tower body only, showing a short protruding circular wooden and brass axle hub mounted cleanly on the upper front wall where sails attach). Four distinct orthogonal angles arranged strictly in a 2x2 grid: top-left exact straight-on front view showing arched wooden door and upper central axle hub, top-right exact 90-degree right side profile showing the small protruding front axle hub on the left side, bottom-left exact 180-degree back view showing solid stone masonry and small timber shuttered window, bottom-right exact 270-degree left side profile. Identical scale, proportions, colors, and alignment across all four quadrants, centered with comfortable margin, pure solid flat neutral light gray background, uniform flat diffuse studio lighting with zero shadows, strictly NO text, NO labels, NO letters, NO arrows, NO borders, NO dividing lines",
+  "generator": "Flow Nano Banana 3 (0视频点) + Base(trellis-mv 4视图) + Rotor(planar-extrude PBR)",
+  "engine_used": "multi-part-assembly",
+  "license": "MIT (TRELLIS + Procedural Extrude)",
+  "pbr_channels": [
+    "baseColor"
+  ],
+  "created_at": "2026-12-25",
+  "files": {
+    "model_web": "assets/stylized_env_runic_windmill/model_web.glb",
+    "concept": "assets/stylized_env_runic_windmill/concept.jpg",
+    "multiview": "assets/stylized_env_runic_windmill/multiview.jpg"
+  },
+  "stats": {
+    "triangles": 35585,
+    "vertices": 49108,
+    "raw_triangles": 35585,
+    "raw_vertices": 49108,
+    "raw_size_bytes": 3482568,
+    "web_size_bytes": 3482568,
+    "real_height_m": 5.665,
+    "dimensions_m": [
+      3.816,
+      5.665,
+      3.154
+    ],
+    "concept_size_bytes": 448558,
+    "multiview_size_bytes": 434268
+  },
+  "raw_archive": "github-release:raw-assets/stylized_env_runic_windmill_raw.glb",
+  "notes": "v2.1 分件互动场景验收资产：塔身4视图+独立4叶风轮装配，烘焙原生 glTF 2.0 旋转动画，真实高度 5.5m，全程 0 Flow 视频点数"
+}
