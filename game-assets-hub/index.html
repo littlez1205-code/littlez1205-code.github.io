@@ -629,6 +629,7 @@
       color: 0xcbd5e1,
       roughness: 0.72,
       metalness: 0.0,
+      side: THREE.DoubleSide,
     });
     let defaultCamPos = new THREE.Vector3(2.4, 1.8, 2.8);
     let defaultTarget = new THREE.Vector3(0, 0.5, 0);
@@ -861,6 +862,13 @@
             -box.min.y * scale,
             -center.z * scale
           );
+
+          // Compute vertex normals if missing (needed for lit PBR & clay QA shaders)
+          root.traverse((o) => {
+            if (o.isMesh && o.geometry && !o.geometry.attributes.normal) {
+              o.geometry.computeVertexNormals();
+            }
+          });
 
           // Apply wireframe if active
           if (state.wireframe) {
