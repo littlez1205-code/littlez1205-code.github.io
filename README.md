@@ -1,8 +1,20 @@
-# littlez1205-code.github.io
+# LittleZ 的个人作品集
 
-GitHub Pages site.
+[访问网站](https://littlez1205-code.github.io/) · [作品清单](projects.json)
 
-- `vkm/`: control page for the ESP32-S3 virtual keyboard/mouse (Web Bluetooth / Web Serial).
-  Copied from the project repo by its `web/deploy-pages.sh`; edit it there, not here.
-- `game-assets-hub/`: 3D game asset showcase (Three.js viewer, catalog, and lightweight web assets).
-  Published from the private `game-assets-hub` repo by its `pipeline/deploy_pages.sh`; edit it there, not here.
+## 添加作品
+
+在 `projects.json` 里复制一个对象，按希望展示的顺序排列。填入标题、分类、一句话用途、图片路径、访问链接、按钮文字和技术标签。封面推荐横向 1.86:1，放在 `portfolio/`。链接用站内绝对路径或无查询参数的 HTTPS 地址。可选的 `workflow` 会生成可展开的流程说明。六件作品起显示搜索框。
+
+本地运行 `node portfolio/check.mjs --write` 检查字段、图片和重复链接，同步无脚本时的备用入口。运行 `node portfolio/check.mjs` 仅检查。用本地 HTTP 服务预览，检查手机布局和实际跳转。提交到 main 后由 Pages 发布，浏览器直接读取清单，无需安装依赖或构建框架。
+
+## 目录分工
+
+| 路径 | 维护位置 |
+| --- | --- |
+| `index.html`、`projects.json`、`portfolio/` | 本仓库管理首页与展示内容 |
+| `vkm/` | 控制器工程的发布脚本同步。请在源工程修改 |
+| `game-assets-hub/` | 资产库发布流程同步。不要在此手动调整目录内的文件 |
+| `/poe2-currency-quant/` | 独立的项目站点。保留这个地址，不在主仓库创建同名路径 |
+
+仓库和站点对外公开。只提交允许分发的文件，确保图片、演示数据和链接不含个人资料、内部地址或凭据。移除作品卡不会关闭原应用。

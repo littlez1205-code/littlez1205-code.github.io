@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 352">
+<defs>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#afc2ae"/></pattern>
+  <pattern id="key" width="16" height="11" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="13" height="8" rx="2" stroke="#122d28" stroke-width="1.4" fill="#fffbee"/></pattern>
+  <path id="spark" d="M0-17Q1-1 15 0Q1 1 0 17Q-1 1-15 0Q-1-1 0-17Z"/>
+</defs>
+<rect x="14" y="20" width="512" height="312" rx="140" fill="url(#dots)"/>
+<g stroke="#122d28" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M91 270 334 224 463 276 226 344Z" fill="#ceddbe" stroke="none"/>
+<path d="M358 227Q478 217 441 262M375 156H455Q475 156 475 136V84M201 158H73Q58 158 58 177V203" stroke-dasharray="6 9" fill="none"/>
+<!-- casing -->
+<path d="M151 70 280 30Q291 27 302 30L405 58Q421 62 421 79V195Q421 209 406 215L314 250 154 214Z" fill="#e1dfc6"/>
+<path d="M315 108 419 71V200Q419 210 401 217L311 251Z" fill="#96ad9f"/>
+<path d="m355 127 44-15m-44 26 44-15m-44 26 44-15m-44 26 44-15m-44 26 44-15" stroke-width="5"/>
+<g transform="matrix(1 .19 0 1 137 65)">
+  <rect width="191" height="192" rx="21" fill="#fffae7"/>
+  <rect x="14" y="15" width="163" height="127" rx="18" fill="#8b9f90"/>
+  <rect x="22" y="23" width="151" height="115" rx="16" fill="#18352f"/>
+  <path d="M37 58V48Q37 37 49 37H72" stroke="#43655b" fill="none" stroke-width="6"/>
+  <path d="M67 62v17M124 62v17M74 99h8v7h27v-7h8" stroke="#c2ef7d" stroke-width="10" stroke-linecap="square" fill="none"/>
+  <path d="M46 90h11m78 0h11" stroke="#ff9871" stroke-width="6"/>
+  <circle cx="31" cy="165" r="7" fill="#ff875b"/>
+  <path d="M98 162h66" stroke-width="8"/><path d="M154 175h9" stroke-width="3"/>
+</g>
+<!-- keyboard -->
+<g transform="matrix(.96 .2 -.78 .42 154 256)">
+  <rect y="13" width="200" height="83" rx="9" fill="#526961" stroke-width="5"/>
+  <rect width="200" height="83" rx="9" fill="#dcdcc8" stroke-width="5"/>
+  <rect x="8" y="7" width="184" height="67" rx="5" fill="url(#key)" stroke-width="3"/>
+  <rect x="62" y="55" width="76" height="16" rx="3" fill="#fffbee" stroke-width="2"/>
+  <rect x="155" y="33" width="32" height="15" rx="3" fill="#ff875b" stroke-width="2"/>
+</g>
+<g transform="rotate(-18 415 272)">
+  <rect x="373" y="254" width="70" height="36" rx="18" fill="#60786f"/>
+  <rect x="373" y="247" width="70" height="35" rx="18" fill="#fffae7"/>
+  <path d="M416 249v31m1-16h24" fill="none"/>
+</g>
+<g transform="translate(43 55) rotate(-10)">
+  <rect x="3" y="5" width="67" height="56" rx="13" fill="#122d28"/>
+  <rect width="67" height="56" rx="13" fill="#c2ef7d"/>
+  <path d="m18 18 11 10-11 10m18 0h13" fill="none" stroke-width="5"/>
+</g>
+<g transform="translate(459 34) rotate(11)">
+  <rect x="3" y="4" width="54" height="54" rx="13" fill="#122d28"/>
+  <rect width="54" height="54" rx="13" fill="#afbbff"/>
+  <use href="#spark" x="27" y="27" fill="#fff"/>
+</g>
+<path d="m42 189 58 31-25 7-10 25Z" fill="#ff925f"/>
+<use href="#spark" x="462" y="195" fill="#c2ef7d"/>
+<use href="#spark" x="187" y="29" fill="#ff925f" transform="translate(47 6) scale(.75)"/>
+</g></svg>

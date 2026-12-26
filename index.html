@@ -1,57 +1,48 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>littlez1205-code · 个人作品集</title>
-<style>
-*{box-sizing:border-box}
-body{margin:auto;padding:0 5%;max-width:1220px;background:#f7f6f1;color:#192821;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
-header,footer,small{display:flex;align-items:center;justify-content:space-between}
-header,footer{padding:22px 0;border-bottom:1px solid #ccd1c9;font:600 14px monospace}
-a{color:inherit;text-decoration:none}
-header a:hover{text-decoration:underline}
-h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.04em;line-height:1.2;margin:8vh 0 16px}
-p{margin:0;color:#526057}
-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:22px;margin:48px 0 70px}
-section a{border-top:1px solid;padding-top:12px}
-small{margin-bottom:12px;font:14px monospace}
-img,svg{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:12px}
-h2{font-size:21px;margin:18px 0 6px}
-section a:hover h2,section a:focus-visible h2{color:#147353;text-decoration:underline}
-footer{border-top:1px solid #ccd1c9;border-bottom:0;color:#526057}
-</style>
-<header><strong>littlez1205-code</strong><a href="https://github.com/littlez1205-code">GitHub ↗</a></header>
-<main>
-<h1>我的作品集</h1>
-<p>你好，我是 littlez1205-code。我喜欢折腾硬件，也喜欢研究游戏。这里收录了我为这些爱好做的小工具。</p>
-<section aria-label="作品">
-<a href="game-assets-hub/">
-<small>01 / 游戏美术 <span>浏览作品 ↗</span></small>
-<img src="game-assets-hub/assets/stylized_env_runic_windmill/concept.jpg" alt="符文风车概念图">
-<h2>3D 游戏美术资产库</h2>
-<p>把游戏场景和道具整理成可旋转的 3D 展柜，方便对照概念图查看模型细节。</p>
-</a>
-<a href="vkm/">
-<small>02 / 硬件控制 <span>打开控制台 ↗</span></small>
-<svg viewBox="0 0 320 200" aria-hidden="true" style="background:#b9c9ff">
-<g transform="rotate(-10 160 100)" stroke="#192644" stroke-width="2.5">
-<rect x="50" y="61" width="220" height="94" rx="15" fill="#192644"/>
-<rect x="50" y="54" width="220" height="94" rx="15" fill="#859de4"/>
-<g fill="#fffdf4"><rect x="61" y="65" width="60" height="69" rx="9"/><rect x="130" y="65" width="60" height="69" rx="9"/><rect x="199" y="65" width="60" height="69" rx="9" fill="#ffb451"/></g>
-<path d="M78 98h26m-15-11-11 11 11 11m58-11h26m-11-11 11 11-11 11m80-25v17h-28l9-9m-9 9 9 9" fill="none" stroke-width="4"/></g></svg>
-<h2>ESP32-S3 虚拟键鼠</h2>
-<p>用安卓手机的 Chrome 通过蓝牙连接开发板，让手机充当电脑的键盘和鼠标。</p>
-</a>
-<a href="/poe2-currency-quant/">
-<small>03 / 游戏数据 <span>查看行情 ↗</span></small>
-<svg viewBox="0 0 320 200" aria-hidden="true" style="background:#163f35">
-<path stroke="#376355" d="M0 50H320M0 100H320M0 150H320M80 0V200M160 0V200M240 0V200"/>
-<path d="M-5 160 65 110 107 132 182 65 222 89 325 24" stroke="#cffa90" stroke-width="4" fill="none"/>
-<g fill="#ffce75" stroke="#163f35" stroke-width="4"><circle cx="107" cy="132" r="9"/><circle cx="182" cy="65" r="9"/><circle cx="222" cy="89" r="9"/></g></svg>
-<h2>PoE 2 被动交易助手</h2>
-<p>用《流放之路 2》的通货行情比较兑换路线，跟踪挂单和结算。个人账本保存在当前浏览器。</p>
-</a>
-</section>
-</main>
-<footer>littlez1205-code <span>个人作品集</span></footer>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LittleZ 的个人作品集。在线体验自制的硬件控制台、游戏工具和 3D 资产库，了解它们背后的自动化流程。">
+  <title>LittleZ · 个人工具与 AI 工作流</title>
+  <link rel="icon" href="portfolio/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="portfolio/site.css">
+  <script src="portfolio/site.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="portfolio/mark.svg" alt="" width="34" height="34">LittleZ</a>
+    <nav aria-label="主导航">
+      <a href="#work">作品</a><a href="#flows">工作流</a>
+      <a class="github" href="https://github.com/littlez1205-code">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <p class="eyebrow"><i></i> LITTLEZ1205-CODE &nbsp; / &nbsp; 个人作品集</p>
+        <h1>个人工具与<br><span>AI 工作流</span></h1>
+        <p class="intro">你好，我是 LittleZ。我做小工具来解决玩游戏、折腾硬件时遇到的问题，也在研究怎么让 AI 接手开发中的重复步骤。</p>
+      </div>
+      <img src="portfolio/desk.svg" alt="" width="540" height="352">
+    </div>
+    <section id="work">
+      <div class="heading"><h2>我的作品</h2><span id="total"></span>
+        <input type="search" aria-label="查找作品" placeholder="搜索作品或技术…" hidden>
+      </div>
+      <div class="grid" aria-live="polite">
+        <!-- fallback:start -->
+        <a href="/game-assets-hub/">3D 游戏美术资产库 ↗</a>
+        <a href="/vkm/">ESP32-S3 虚拟键鼠 ↗</a>
+        <a href="/poe2-currency-quant/">PoE 2 被动交易助手 ↗</a>
+        <!-- fallback:end -->
+      </div>
+    </section>
+    <section id="flows">
+      <div class="heading"><h2>作品背后的工作流</h2></div>
+      <div id="steps"><p>项目会用自动化任务更新展柜和行情。启用 JavaScript 可展开流程说明。</p></div>
+    </section>
+  </main>
+  <footer><span>LittleZ &nbsp; / &nbsp; littlez1205-code</span><a href="#">回到顶部 ↑</a></footer>
+</body>
 </html>

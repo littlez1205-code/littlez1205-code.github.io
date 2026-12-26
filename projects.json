@@ -1,0 +1,39 @@
+[
+  {
+    "title": "3D 游戏美术资产库",
+    "category": "游戏美术",
+    "summary": "把道具和场景放进浏览器里的 3D 展柜。转动模型，对照概念图，查看造型和材质细节。",
+    "image": "game-assets-hub/assets/stylized_env_runic_windmill/concept.jpg",
+    "url": "/game-assets-hub/",
+    "action": "浏览资产",
+    "tags": ["Three.js", "3D", "GitHub Actions"],
+    "workflow": {
+      "title": "一份美术资产怎样进入展柜？",
+      "steps": ["整理概念图与轻量模型", "检查文件并重建目录", "同步到在线展柜"],
+      "detail": "先把适合网页加载的模型和预览图放在一起。提交后，GitHub Actions 检查文件、生成资产目录，再同步到展柜。我只需要维护一套素材，浏览器就能按目录展示新作品。"
+    }
+  },
+  {
+    "title": "ESP32-S3 虚拟键鼠",
+    "category": "硬件工具",
+    "summary": "让手机变成电脑的无线键鼠。需要一块刷好固件的 ESP32-S3 开发板和安卓手机上的 Chrome。",
+    "image": "portfolio/keys.svg",
+    "url": "/vkm/",
+    "action": "打开控制台",
+    "tags": ["ESP32-S3", "Web Bluetooth", "USB HID"]
+  },
+  {
+    "title": "PoE 2 被动交易助手",
+    "category": "数据工具",
+    "summary": "根据《流放之路 2》的通货行情比较兑换路线，跟踪挂单和结算。个人账本留在当前浏览器里。",
+    "image": "portfolio/market.svg",
+    "url": "/poe2-currency-quant/",
+    "action": "查看行情",
+    "tags": ["Python", "GitHub Actions", "本地存储"],
+    "workflow": {
+      "title": "行情自动更新，账本怎样留在自己手里？",
+      "steps": ["定时检查官方行情", "发布共享快照", "在浏览器里记账"],
+      "detail": "定时任务只处理公开行情。打开网页后，每个人看到同一份行情快照，仓位和结算记录则保存在各自的浏览器里。换设备时，账本不会自动跟过去。"
+    }
+  }
+]
