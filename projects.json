@@ -1,5 +1,19 @@
 [
   {
+    "title": "PoE 2 知识库问答",
+    "category": "AI 问答",
+    "summary": "查《流放之路 2》的技能、词缀和补丁改动，沿着回答里的引用核对原文。游客可限额提问，MCP 接入需授权。",
+    "image": "portfolio/qa.svg",
+    "url": "https://poe2-ai-qa.littlez1205.workers.dev/",
+    "action": "打开问答",
+    "tags": ["AI · Q&A", "MCP", "Cloudflare Workers"],
+    "workflow": {
+      "title": "PoE 2 的问答怎样追溯到游戏原文？",
+      "steps": ["同步游戏资料", "检索相关段落", "对照回答中的引用"],
+      "detail": "比如想知道一种词缀能出现在哪些装备上，可以先在网页里提问，再点回答里的编号，核对对应的词缀表。游客模式适合单次查询，有每日限额。需要连续追问时，可以在网页里配置访问码和自己的模型密钥。支持 MCP 的 AI 客户端也可以经授权调用同一套检索工具。"
+    }
+  },
+  {
     "title": "3D 游戏美术资产库",
     "category": "游戏美术",
     "summary": "把道具和场景放进浏览器里的 3D 展柜。转动模型，对照概念图，查看造型和材质细节。",
@@ -35,5 +49,23 @@
       "steps": ["定时检查官方行情", "发布共享快照", "在浏览器里记账"],
       "detail": "定时任务只处理公开行情。打开网页后，每个人看到同一份行情快照，仓位和结算记录则保存在各自的浏览器里。换设备时，账本不会自动跟过去。"
     }
+  },
+  {
+    "title": "USB 显示器",
+    "category": "硬件工具",
+    "summary": "用 HDMI 采集卡和 OTG 线把安卓手机或平板变成便携屏。基于 ernestp/AndroidUSBCamera 开发，支持全屏预览和帧率诊断。",
+    "image": "portfolio/monitor.svg",
+    "url": "https://github.com/littlez1205-code/AndroidUSBCamera/releases/latest",
+    "action": "查看安卓版本",
+    "tags": ["Android", "UVC", "开源改作"]
+  },
+  {
+    "title": "赛博朋克 2077 物品库",
+    "category": "桌面工具",
+    "summary": "在 Windows 上离线查看存档，筛选未拥有的装备，批量加入背包或储藏室。需要本机游戏和 REDmod，写入前请先备份存档。",
+    "image": "portfolio/inventory.svg",
+    "url": "https://github.com/littlez1205-code/CP2077-ItemLibrary/releases/latest",
+    "action": "查看 Windows 版本",
+    "tags": ["C#", "Windows x64", "离线工具"]
   }
 ]

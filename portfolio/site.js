@@ -44,8 +44,9 @@ async function render() {
   const search = $('input');
   search.hidden = items.length < 6;
   function filter() {
-    const q = search.value.trim().toLowerCase();
-    const shown = cards.filter(el => el.textContent.toLowerCase().includes(q));
+    const normalize = s => s.toLowerCase().replace(/[\s&·-]+/g,'');
+    const q = normalize(search.value);
+    const shown = cards.filter(el => normalize(el.textContent).includes(q));
     $('#total').textContent = String(shown.length).padStart(2,'0');
     $('.grid').replaceChildren(...(shown.length ? shown : [node('p','没有匹配的作品，换个关键词试试。')]));
   }
