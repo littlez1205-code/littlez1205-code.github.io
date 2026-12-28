@@ -1,0 +1,57 @@
+{
+  "id": "stylized_prop_spell_tome",
+  "title": "符文魔法书",
+  "name_en": "Stylized Fantasy Arcane Spellbook",
+  "category": "prop",
+  "category_label": "道具",
+  "style": "stylized_fantasy",
+  "style_label": "风格化奇幻",
+  "tags": [
+    "魔法书",
+    "皮革",
+    "黄金",
+    "多视角",
+    "PBR"
+  ],
+  "input_mode": "multiview_4",
+  "prompt_image": "Isolated single thick stylized fantasy arcane spellbook standing slightly upright at an angle, closed heavy crimson burgundy embossed leather cover, aged gold metal corner brackets and ornate brass clasp buckle, detailed embossed golden geometric sigil on the front cover, thick aged cream parchment pages, weathered leather spine with raised ribs, 3/4 isometric studio view, centered, full object visible without cropping, pure solid neutral light gray studio background, bright even diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, rich matte leather and aged gold textures, completely opaque solid materials, no glass",
+  "prompt_multiview": "2x2 orthographic turnaround character-sheet grid of the EXACT same stylized fantasy arcane spellbook from the reference image, showing four distinct orthogonal angles arranged strictly in a 2x2 grid: top-left exact straight-on front cover view showing the crimson embossed leather and golden geometric sigil, top-right exact 90-degree right edge view showing the cream parchment page edges and brass clasp buckle, bottom-left exact 180-degree back cover view showing the crimson leather back with gold corner brackets, bottom-right exact 270-degree left spine view showing the ribbed leather spine with gold bands. Identical scale, proportions, colors, and alignment across all four quadrants, centered within each quadrant with comfortable margin, pure solid flat neutral light gray background, uniform flat diffuse studio lighting with zero ground shadows, strictly NO text, NO labels, NO letters, NO arrows, NO borders, NO dividing lines",
+  "created_at": "2026-12-28",
+  "files": {
+    "model_web": "assets/stylized_prop_spell_tome/model_web.glb",
+    "concept": "assets/stylized_prop_spell_tome/concept.jpg",
+    "multiview": "assets/stylized_prop_spell_tome/multiview.jpg"
+  },
+  "stats": {
+    "concept_size_bytes": 2156588,
+    "multiview_size_bytes": 2144513,
+    "triangles": 43104,
+    "vertices": 32618,
+    "web_size_bytes": 2413612,
+    "real_height_m": 0.32,
+    "dimensions_m": [
+      0.249,
+      0.32,
+      0.113
+    ],
+    "raw_triangles": 197041,
+    "raw_vertices": 135716,
+    "raw_size_bytes": 15575424
+  },
+  "notes": "v2.2 纯云端重跑验收资产（全不透明高对比 PBR 材质，Flow Nano Banana 3 + Colab L4 TRELLIS.2-4B）",
+  "generator": "Google Flow (Nano Banana 3) + Colab L4 TRELLIS.2-4B (512, 2048px Full PBR)",
+  "engine_used": "trellis2-gpu",
+  "license": "MIT (TRELLIS.2-4B)",
+  "pbr_channels": [
+    "baseColor",
+    "metallicRoughness"
+  ],
+  "real_height_m": 0.32,
+  "dimensions_m": [
+    0.249,
+    0.32,
+    0.113
+  ],
+  "pivot": "bottom_center",
+  "raw_archive": "github-release:raw-assets/stylized_prop_spell_tome_raw.glb"
+}

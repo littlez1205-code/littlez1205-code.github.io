@@ -1,0 +1,30 @@
+{
+  "id": "stylized_env_stone_well",
+  "title": "石砌木顶水井",
+  "name_en": "Stylized Fantasy Stone Wishing Well",
+  "category": "environment",
+  "category_label": "场景",
+  "style": "stylized_fantasy",
+  "style_label": "风格化奇幻",
+  "tags": [
+    "水井",
+    "石砖",
+    "陶瓦",
+    "多视角",
+    "PBR"
+  ],
+  "input_mode": "multiview_4",
+  "prompt_image": "Isolated single stylized fantasy medieval village stone wishing well, sturdy circular carved warm grey-brown cobblestone base wall with vivid green moss patches, two thick weathered timber vertical posts supporting a pitched wooden roof covered with warm terracotta red-brown clay shingles, wooden horizontal crank windlass with coiled tan hemp rope and a small wooden iron-banded bucket resting on the stone rim, 3/4 isometric studio view, centered, full object visible without cropping, pure solid neutral light gray studio background, bright even diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, rich matte stone, moss, timber and terracotta tile textures, completely opaque solid materials",
+  "prompt_multiview": "2x2 orthographic turnaround character-sheet grid of the EXACT same stylized fantasy stone wishing well from the reference image, showing four distinct orthogonal angles arranged strictly in a 2x2 grid: top-left exact straight-on front view showing the cobblestone wall, timber posts, windlass crank handle on the right, wooden bucket on the rim, and terracotta shingled roof, top-right exact 90-degree right side profile showing the timber A-frame gable, crank handle, and mossy stone base, bottom-left exact 180-degree back view showing the rear cobblestone wall with moss patches and rear roof slope, bottom-right exact 270-degree left side profile showing the opposite timber gable and coiled rope. Identical scale, proportions, colors, and alignment across all four quadrants, centered within each quadrant with comfortable margin, pure solid flat neutral light gray background, uniform flat diffuse studio lighting with zero ground shadows, strictly NO text, NO labels, NO letters, NO arrows, NO borders, NO dividing lines",
+  "created_at": "2026-12-28",
+  "files": {
+    "model_web": "assets/stylized_env_stone_well/model_web.glb",
+    "concept": "assets/stylized_env_stone_well/concept.jpg",
+    "multiview": "assets/stylized_env_stone_well/multiview.jpg"
+  },
+  "stats": {
+    "concept_size_bytes": 2045925,
+    "multiview_size_bytes": 2158501
+  },
+  "notes": "v2.2 纯云端重跑验收资产（全不透明高对比 PBR 材质，Flow Nano Banana 3 + Colab L4 TRELLIS.2-4B）"
+}

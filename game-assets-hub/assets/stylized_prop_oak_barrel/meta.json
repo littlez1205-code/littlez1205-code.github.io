@@ -1,0 +1,30 @@
+{
+  "id": "stylized_prop_oak_barrel",
+  "title": "橡木铁箍酒桶",
+  "name_en": "Stylized Fantasy Oak Tavern Barrel",
+  "category": "prop",
+  "category_label": "道具",
+  "style": "stylized_fantasy",
+  "style_label": "风格化奇幻",
+  "tags": [
+    "酒桶",
+    "橡木",
+    "锻铁",
+    "多视角",
+    "PBR"
+  ],
+  "input_mode": "multiview_4",
+  "prompt_image": "Isolated single stylized fantasy medieval oak tavern barrel standing upright, rich warm weathered brown oak wooden staves with deep carved grain, four dark hammered wrought-iron metal hoops with chunky rivets, ornate brass spigot tap sticking out near the lower front, bright crimson red wax seal stamp and carved wooden bung plug on the top lid, 3/4 isometric studio view, centered, full object visible without cropping, pure solid neutral light gray studio background, bright even diffuse studio lighting with no harsh shadows, stylized PBR game asset concept art, crisp clean silhouette, rich matte wood and dark iron textures, completely opaque solid materials",
+  "prompt_multiview": "2x2 orthographic turnaround character-sheet grid of the EXACT same stylized fantasy oak tavern barrel from the reference image, showing four distinct orthogonal angles arranged strictly in a 2x2 grid: top-left exact straight-on front view showing the brass spigot tap and iron rivets, top-right exact 90-degree right side profile showing the curved oak staves and protruding brass tap on the left edge, bottom-left exact 180-degree back view showing the weathered wooden planks and hammered iron hoop seams, bottom-right exact 270-degree left side profile showing the curved oak staves and iron bands. Identical scale, proportions, colors, and alignment across all four quadrants, centered within each quadrant with comfortable margin, pure solid flat neutral light gray background, uniform flat diffuse studio lighting with zero ground shadows, strictly NO text, NO labels, NO letters, NO arrows, NO borders, NO dividing lines",
+  "created_at": "2026-12-28",
+  "files": {
+    "model_web": "assets/stylized_prop_oak_barrel/model_web.glb",
+    "concept": "assets/stylized_prop_oak_barrel/concept.jpg",
+    "multiview": "assets/stylized_prop_oak_barrel/multiview.jpg"
+  },
+  "stats": {
+    "concept_size_bytes": 1857917,
+    "multiview_size_bytes": 2108629
+  },
+  "notes": "v2.2 纯云端重跑验收资产（全不透明高对比 PBR 材质，Flow Nano Banana 3 + Colab L4 TRELLIS.2-4B）"
+}
