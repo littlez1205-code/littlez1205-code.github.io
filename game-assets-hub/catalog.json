@@ -1,9 +1,9 @@
 {
   "project": "game-assets-hub",
   "schema_version": 2,
-  "updated_at": "2026-12-28T02:10:49Z",
+  "updated_at": "2026-12-28T02:13:54Z",
   "total_assets": 3,
-  "total_web_bytes": 5059704,
+  "total_web_bytes": 7822088,
   "assets": [
     {
       "id": "stylized_prop_spell_tome",
@@ -153,10 +153,37 @@
       },
       "stats": {
         "concept_size_bytes": 2045925,
-        "multiview_size_bytes": 2158501
+        "multiview_size_bytes": 2158501,
+        "triangles": 44337,
+        "vertices": 39662,
+        "web_size_bytes": 2762384,
+        "real_height_m": 2.4,
+        "dimensions_m": [
+          2.534,
+          2.4,
+          2.521
+        ],
+        "raw_triangles": 194805,
+        "raw_vertices": 154237,
+        "raw_size_bytes": 16510268
       },
       "notes": "v2.2 纯云端重跑验收资产（全不透明高对比 PBR 材质，Flow Nano Banana 3 + Colab L4 TRELLIS.2-4B）",
-      "has_3d": false,
+      "generator": "Google Flow (Nano Banana 3) + Colab L4 TRELLIS.2-4B (512, 2048px Full PBR)",
+      "engine_used": "trellis2-gpu",
+      "license": "MIT (TRELLIS.2-4B)",
+      "pbr_channels": [
+        "baseColor",
+        "metallicRoughness"
+      ],
+      "real_height_m": 2.4,
+      "dimensions_m": [
+        2.534,
+        2.4,
+        2.521
+      ],
+      "pivot": "bottom_center",
+      "raw_archive": "github-release:raw-assets/stylized_env_stone_well_raw.glb",
+      "has_3d": true,
       "has_multiview": true,
       "has_concept": true,
       "has_interaction": false
