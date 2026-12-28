@@ -24,7 +24,34 @@
   },
   "stats": {
     "concept_size_bytes": 1857917,
-    "multiview_size_bytes": 2108629
+    "multiview_size_bytes": 2108629,
+    "triangles": 42878,
+    "vertices": 36641,
+    "web_size_bytes": 2646092,
+    "real_height_m": 0.9,
+    "dimensions_m": [
+      0.753,
+      0.9,
+      1.008
+    ],
+    "raw_triangles": 198791,
+    "raw_vertices": 156924,
+    "raw_size_bytes": 16986916
   },
-  "notes": "v2.2 纯云端重跑验收资产（全不透明高对比 PBR 材质，Flow Nano Banana 3 + Colab L4 TRELLIS.2-4B）"
+  "notes": "v2.2 纯云端重跑验收资产（全不透明高对比 PBR 材质，Flow Nano Banana 3 + Colab L4 TRELLIS.2-4B）",
+  "generator": "Google Flow (Nano Banana 3) + Colab L4 TRELLIS.2-4B (512, 2048px Full PBR)",
+  "engine_used": "trellis2-gpu",
+  "license": "MIT (TRELLIS.2-4B)",
+  "pbr_channels": [
+    "baseColor",
+    "metallicRoughness"
+  ],
+  "real_height_m": 0.9,
+  "dimensions_m": [
+    0.753,
+    0.9,
+    1.008
+  ],
+  "pivot": "bottom_center",
+  "raw_archive": "github-release:raw-assets/stylized_prop_oak_barrel_raw.glb"
 }
