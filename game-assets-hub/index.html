@@ -238,6 +238,8 @@
     .badge.b-3d { color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
     .badge.b-mv { color: var(--accent); border-color: rgba(96, 165, 250, 0.45); }
     .badge.b-anim { color: #c084fc; border-color: rgba(192, 132, 252, 0.5); }
+    .badge.b-rig { color: #22d3ee; border-color: rgba(34, 211, 238, 0.5); }
+    .badge.b-2d { color: #f472b6; border-color: rgba(244, 114, 182, 0.5); }
     .badge.b-pbr { color: var(--amber); border-color: rgba(251, 191, 36, 0.45); }
 
     .card-body {
@@ -349,17 +351,22 @@
       min-height: 0;
       overflow: hidden;
     }
-    #canvas-container, #concept-view, #multiview-view {
+    #canvas-container, #concept-view, #multiview-view, #iki-view {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       display: none;
     }
-    #canvas-container.active, #concept-view.active, #multiview-view.active {
+    #canvas-container.active, #concept-view.active, #multiview-view.active, #iki-view.active {
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+    #iki-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
     #concept-view img, #multiview-view img {
       max-width: 100%;
@@ -491,7 +498,7 @@
         <div class="logo">3D</div>
         <div>
           <h1>Game Assets Hub</h1>
-          <p>Flow 四视图 · 多视角 3D 重建 · Game-Ready QA 展示库</p>
+          <p>3D PBR 资产 · 骨骼人物 · Live2D/Iki 皮套 · 纯云端工作台</p>
         </div>
       </div>
       <div class="header-right">
@@ -521,14 +528,19 @@
         <div class="viewer-tabs">
           <div class="tab-group">
             <button class="btn active" data-tab="3d" id="tab-3d">3D 模型</button>
+            <button class="btn" data-tab="iki" id="tab-iki" style="display:none;">2D 皮套</button>
             <button class="btn" data-tab="multiview" id="tab-multiview">四视图对照</button>
             <button class="btn" data-tab="concept" id="tab-concept">主概念图</button>
           </div>
-          <span style="font-size:11px;color:var(--muted);">拖拽旋转 · 滚轮缩放 · 右键平移</span>
+          <span id="viewer-hint" style="font-size:11px;color:var(--muted);">拖拽旋转 · 滚轮缩放 · 右键平移</span>
         </div>
         <div class="viewer-stage">
           <div id="canvas-container" class="active">
             <div class="viewer-status" id="viewer-status">准备加载模型...</div>
+          </div>
+          <div id="iki-view">
+            <canvas id="iki-canvas"></canvas>
+            <div class="viewer-status" id="iki-status">准备加载 2D 皮套...</div>
           </div>
           <div id="multiview-view">
             <img id="multiview-img" alt="正交四视图设定稿" />
@@ -539,6 +551,8 @@
         </div>
         <div class="viewer-controls" id="controls-3d">
           <button class="btn primary" id="btn-interact" style="display:none;">触发互动</button>
+          <button class="btn" id="btn-skeleton" style="display:none;">骨骼透视</button>
+          <button class="btn" id="btn-rig-anim" style="display:none;">骨骼测试动作</button>
           <button class="btn active" id="btn-autorotate">自动旋转</button>
           <button class="btn" id="btn-clay">白模</button>
           <button class="btn" id="btn-wireframe">线框模式</button>
@@ -553,6 +567,12 @@
           <button class="btn" data-light="warm">暖光</button>
           <button class="btn" data-light="dark">暗光</button>
           <button class="btn" id="btn-reset">重置视角</button>
+        </div>
+        <div class="viewer-controls" id="controls-iki" style="display:none;">
+          <button class="btn active" id="btn-iki-idle">自动待机</button>
+          <button class="btn active" id="btn-iki-gaze">鼠标跟随</button>
+          <button class="btn" id="btn-iki-talk">张嘴说话</button>
+          <button class="btn" id="btn-iki-reset">重置姿势</button>
         </div>
       </div>
 
@@ -581,7 +601,8 @@
 
         <div class="action-row">
           <a class="btn primary" id="btn-download-glb" download>下载 model_web.glb</a>
-          <button class="btn" id="btn-copy-code">复制 Three.js 加载代码</button>
+          <a class="btn primary" id="btn-download-iki" style="display:none;" download>下载 avatar.iki</a>
+          <button class="btn" id="btn-copy-code">复制加载代码</button>
         </div>
       </div>
     </div>
@@ -607,6 +628,14 @@
       interacting: false,
       hingeOpen: false,
       hingeCurrentAngle: 0,
+      showSkeleton: false,
+      rigAnim: false,
+      rigTime: 0,
+      ikiIdle: true,
+      ikiGaze: true,
+      ikiTalk: false,
+      ikiPointerX: 0,
+      ikiPointerY: 0,
       autoRotate: true,
       lightPreset: 'studio',
     };
@@ -630,8 +659,14 @@
     // Three.js viewer setup
     let renderer, scene, camera, controls, keyLight, fillLight, rimLight, hemiLight, camLight, gridHelper;
     let currentModel = null;
+    let skeletonHelper = null;
+    let riggedBones = [];
     let mixer = null;
     let interactActions = [];
+    let ikiPlayer = null;
+    let ikiMotion = null;
+    let ikiRaf = null;
+    let ikiModCache = null;
     const clock = new THREE.Clock();
     const clayMaterial = new THREE.MeshStandardMaterial({
       color: 0xcbd5e1,
@@ -705,8 +740,23 @@
           requestAnimationFrame(loop);
           const dt = Math.min(clock.getDelta(), 0.1);
           if (document.getElementById('modal-backdrop').classList.contains('open')) {
-            if (mixer && state.interacting) {
+            if (mixer && (state.interacting || state.rigAnim)) {
               mixer.update(dt);
+            }
+            if (state.rigAnim && riggedBones.length > 0 && !interactActions.length) {
+              state.rigTime += dt;
+              const t = state.rigTime;
+              for (const entry of riggedBones) {
+                const { bone, restQuat, role } = entry;
+                const euler = new THREE.Euler(0, 0, 0);
+                if (role === 'spine') euler.set(Math.sin(t * 2.0) * 0.05, Math.sin(t * 1.1) * 0.06, 0);
+                else if (role === 'head') euler.set(Math.sin(t * 1.5) * 0.09, Math.sin(t * 0.9) * 0.22, Math.sin(t * 1.2) * 0.06);
+                else if (role === 'arm_l') euler.set(Math.sin(t * 1.6) * 0.14, 0, Math.sin(t * 1.6) * 0.10 + 0.08);
+                else if (role === 'arm_r') euler.set(-Math.sin(t * 1.6) * 0.14, 0, -Math.sin(t * 1.6) * 0.10 - 0.08);
+                else if (role === 'generic') euler.set(Math.sin(t * 1.4) * 0.03, 0, Math.cos(t * 1.1) * 0.02);
+                const dq = new THREE.Quaternion().setFromEuler(euler);
+                bone.quaternion.copy(restQuat).multiply(dq);
+              }
             }
             const inter = state.currentAsset?.interaction;
             if (inter && inter.type === 'hinge_toggle' && currentModel && !interactActions.length) {
@@ -834,6 +884,19 @@
         mixer.stopAllAction();
         mixer = null;
       }
+      if (skeletonHelper && scene) {
+        scene.remove(skeletonHelper);
+        skeletonHelper.dispose?.();
+        skeletonHelper = null;
+      }
+      riggedBones = [];
+      state.showSkeleton = false;
+      state.rigAnim = false;
+      state.rigTime = 0;
+      const btnSkel = document.getElementById('btn-skeleton');
+      const btnRig = document.getElementById('btn-rig-anim');
+      if (btnSkel) { btnSkel.style.display = 'none'; btnSkel.classList.remove('active'); }
+      if (btnRig) { btnRig.style.display = 'none'; btnRig.classList.remove('active'); }
       interactActions = [];
       state.interacting = false;
       state.hingeOpen = false;
@@ -913,6 +976,45 @@
           scene.add(root);
           currentModel = root;
 
+          // Detect rigged SkinnedMesh skeleton for SkeletonHelper & procedural bone test motion
+          const seenBones = new Set();
+          let firstSkinned = null;
+          root.traverse((o) => {
+            if (o.isSkinnedMesh && o.skeleton && o.skeleton.bones?.length) {
+              if (!firstSkinned) firstSkinned = o;
+              for (const b of o.skeleton.bones) {
+                if (seenBones.has(b)) continue;
+                seenBones.add(b);
+                const nm = (b.name || '').toLowerCase();
+                let role = 'none';
+                if (/head|neck/.test(nm)) role = 'head';
+                else if (/spine|chest|torso|upper/.test(nm)) role = 'spine';
+                else if (/left.*arm|l_arm|arm_l|leftshoulder|leftupper/.test(nm)) role = 'arm_l';
+                else if (/right.*arm|r_arm|arm_r|rightshoulder|rightupper/.test(nm)) role = 'arm_r';
+                if (role !== 'none') riggedBones.push({ bone: b, restQuat: b.quaternion.clone(), role });
+              }
+            }
+          });
+          if (firstSkinned) {
+            if (riggedBones.length === 0) {
+              // Unnamed numeric joints (e.g. bone_0..N): animate a few mid-chain bones gently
+              const allB = Array.from(seenBones);
+              const picks = allB.slice(Math.min(1, allB.length - 1), Math.min(allB.length, 6));
+              picks.forEach((b, idx) => riggedBones.push({
+                bone: b,
+                restQuat: b.quaternion.clone(),
+                role: idx === 0 ? 'spine' : idx === 1 ? 'head' : 'generic',
+              }));
+            }
+            skeletonHelper = new THREE.SkeletonHelper(root);
+            skeletonHelper.visible = false;
+            scene.add(skeletonHelper);
+            const btnSkel = document.getElementById('btn-skeleton');
+            const btnRig = document.getElementById('btn-rig-anim');
+            if (btnSkel) btnSkel.style.display = 'inline-flex';
+            if (btnRig) btnRig.style.display = 'inline-flex';
+          }
+
           // Wire up baked glTF 2.0 animations or hinge_toggle interaction
           const inter = state.currentAsset?.interaction;
           const btnInteract = document.getElementById('btn-interact');
@@ -955,14 +1057,89 @@
       );
     }
 
+    function disposeIki() {
+      if (ikiRaf) {
+        cancelAnimationFrame(ikiRaf);
+        ikiRaf = null;
+      }
+      if (ikiPlayer) {
+        try { ikiPlayer.stop?.(); ikiPlayer.dispose?.(); } catch {}
+        ikiPlayer = null;
+      }
+      ikiMotion = null;
+    }
+
+    async function loadIki(url) {
+      disposeIki();
+      const statusEl = document.getElementById('iki-status');
+      const canvas = document.getElementById('iki-canvas');
+      statusEl.style.display = 'grid';
+      statusEl.textContent = '正在加载 2D 皮套运行时...';
+      try {
+        if (!ikiModCache) {
+          const [eng, fmt] = await Promise.all([
+            import('https://esm.sh/@ikijs/engine'),
+            import('https://esm.sh/@ikijs/format'),
+          ]);
+          ikiModCache = { eng, fmt };
+        }
+        const { IkiMotion, IkiPlayer } = ikiModCache.eng;
+        const { loadIkiModel } = ikiModCache.fmt;
+        const rawText = await (await fetch(`${url}?t=${Date.now()}`)).text();
+        const model = loadIkiModel(rawText);
+        const viewEl = document.getElementById('iki-view');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(400, Math.round((viewEl.clientWidth || 640) * dpr));
+        canvas.height = Math.max(400, Math.round((viewEl.clientHeight || 640) * dpr));
+
+        ikiPlayer = new IkiPlayer(canvas);
+        await ikiPlayer.load(model);
+        ikiMotion = new IkiMotion(
+          model,
+          (id) => ikiPlayer.getParameter(id),
+          (id, value) => ikiPlayer.setParameter(id, value),
+        );
+        const tick = (now) => {
+          if (!ikiPlayer) return;
+          if (state.ikiIdle && ikiMotion) ikiMotion.update(now);
+          if (state.ikiGaze) {
+            try {
+              ikiPlayer.setParameter('ParamAngleX', state.ikiPointerX * 22);
+              ikiPlayer.setParameter('ParamAngleY', state.ikiPointerY * 14);
+              ikiPlayer.setParameter('ParamEyeBallX', state.ikiPointerX * 0.9);
+              ikiPlayer.setParameter('ParamEyeBallY', state.ikiPointerY * 0.9);
+            } catch {}
+          }
+          if (state.ikiTalk) {
+            const v = 0.5 + 0.5 * Math.sin(now * 0.014) * Math.sin(now * 0.005 + 0.8);
+            try {
+              ikiPlayer.setParameter('ParamMouthOpenY', Math.max(0, Math.min(1, v)));
+              ikiPlayer.setParameter('MouthOpen', Math.max(0, Math.min(1, v)));
+            } catch {}
+          }
+          ikiRaf = requestAnimationFrame(tick);
+        };
+        ikiRaf = requestAnimationFrame(tick);
+        ikiPlayer.start();
+        statusEl.style.display = 'none';
+      } catch (err) {
+        console.error('Failed to load Iki avatar:', err);
+        statusEl.textContent = '2D 皮套加载失败：' + (err?.message || err);
+      }
+    }
+
     function switchTab(tab) {
       document.querySelectorAll('[data-tab]').forEach((b) => {
         b.classList.toggle('active', b.dataset.tab === tab);
       });
       document.getElementById('canvas-container').classList.toggle('active', tab === '3d');
+      document.getElementById('iki-view').classList.toggle('active', tab === 'iki');
       document.getElementById('multiview-view').classList.toggle('active', tab === 'multiview');
       document.getElementById('concept-view').classList.toggle('active', tab === 'concept');
       document.getElementById('controls-3d').style.display = tab === '3d' ? 'flex' : 'none';
+      document.getElementById('controls-iki').style.display = tab === 'iki' ? 'flex' : 'none';
+      const hint = document.getElementById('viewer-hint');
+      if (hint) hint.textContent = tab === 'iki' ? '移动鼠标跟随视线 · 支持透明背景 OBS 播放' : '拖拽旋转 · 滚轮缩放 · 右键平移';
       if (tab === '3d') resizeViewer();
     }
 
@@ -979,18 +1156,18 @@
       const inputModeLabel = asset.input_mode === 'multiview_4' ? '正/右/背/左 4 视图' : '单图输入';
       const dimsLabel = Array.isArray(asset.dimensions_m) && asset.dimensions_m.length === 3
         ? `${asset.dimensions_m[0]} × ${asset.dimensions_m[1]} × ${asset.dimensions_m[2]} m`
-        : (asset.real_height_m ? `高 ${asset.real_height_m} m` : '1.0 m (标准单位)');
+        : (asset.real_height_m ? `高 ${asset.real_height_m} m` : (asset.files?.iki ? '2D 平面皮套' : '1.0 m (标准单位)'));
       const interactLabel = asset.interaction
         ? `${asset.interaction.label || asset.interaction.type} (glTF 2.0 动画)`
-        : '静态网格';
+        : (asset.rigged ? `骨骼 ${asset.skeleton_bones || s.skeleton_bones || '-'} 根 (${asset.rig_engine || 'Auto-Rig'})` : (asset.files?.iki ? 'Iki 2D 自动绑骨（眨眼/口型/物理）' : '静态网格'));
       const rows = [
         ['风格 / 类别', `${asset.style_label || asset.style || '-'} / ${asset.category_label || asset.category || '-'}`],
-        ['面数 / 顶点', `${fmtNum(s.triangles)} tris / ${fmtNum(s.vertices)} verts`],
+        ['面数 / 顶点', s.triangles ? `${fmtNum(s.triangles)} tris / ${fmtNum(s.vertices)} verts` : (s.layer_count ? `${s.layer_count} 图层 / ${s.mapped_roles || '-'} 角色部件` : '-')],
         ['真实尺寸', dimsLabel],
-        ['互动动画', interactLabel],
+        ['互动 / 绑骨', interactLabel],
         ['输入模式', inputModeLabel],
-        ['网页包体积', fmtBytes(s.web_size_bytes)],
-        ['高模归档', asset.raw_archive || asset.drive_path || '-'],
+        ['网页包体积', fmtBytes(s.web_size_bytes || s.iki_size_bytes)],
+        ['高模/母版归档', asset.raw_archive || asset.drive_path || '-'],
         ['生成引擎', asset.generator || '-'],
         ['许可协议', asset.license || '-'],
         ['入库日期', asset.created_at || '-'],
@@ -1010,6 +1187,7 @@
 
       const files = asset.files || {};
       const dlBtn = document.getElementById('btn-download-glb');
+      const dlIkiBtn = document.getElementById('btn-download-iki');
       if (files.model_web) {
         dlBtn.style.display = 'inline-flex';
         dlBtn.href = files.model_web;
@@ -1017,11 +1195,20 @@
       } else {
         dlBtn.style.display = 'none';
       }
+      if (files.iki) {
+        dlIkiBtn.style.display = 'inline-flex';
+        dlIkiBtn.href = files.iki;
+        dlIkiBtn.download = `${asset.id}.iki`;
+      } else {
+        dlIkiBtn.style.display = 'none';
+      }
 
       const tab3d = document.getElementById('tab-3d');
+      const tabIki = document.getElementById('tab-iki');
       const tabMv = document.getElementById('tab-multiview');
       const tabConcept = document.getElementById('tab-concept');
       tab3d.style.display = files.model_web ? 'inline-flex' : 'none';
+      tabIki.style.display = files.iki ? 'inline-flex' : 'none';
       tabMv.style.display = files.multiview ? 'inline-flex' : 'none';
       tabConcept.style.display = files.concept ? 'inline-flex' : 'none';
 
@@ -1031,21 +1218,32 @@
       document.getElementById('modal-backdrop').classList.add('open');
 
       if (files.model_web) {
+        disposeIki();
         switchTab('3d');
         loadModel(files.model_web);
+      } else if (files.iki) {
+        disposeCurrentModel();
+        switchTab('iki');
+        loadIki(files.iki);
       } else if (files.multiview) {
+        disposeIki();
         switchTab('multiview');
       } else if (files.concept) {
+        disposeIki();
         switchTab('concept');
       }
     }
 
     function closeModal() {
       document.getElementById('modal-backdrop').classList.remove('open');
+      disposeIki();
       state.interacting = false;
       state.hingeOpen = false;
+      state.rigAnim = false;
       const btnInteract = document.getElementById('btn-interact');
       if (btnInteract) btnInteract.classList.remove('active');
+      const btnRig = document.getElementById('btn-rig-anim');
+      if (btnRig) btnRig.classList.remove('active');
       state.currentAsset = null;
     }
 
@@ -1107,6 +1305,8 @@
             ${files.concept ? `<img src="${files.concept}" alt="${a.title}" loading="lazy" />` : `<div class="thumb-placeholder">无概念图</div>`}
             <div class="badges">
               ${files.model_web ? `<span class="badge b-3d">3D GLB</span>` : ''}
+              ${files.iki ? `<span class="badge b-2d">Live2D</span>` : ''}
+              ${a.rigged ? `<span class="badge b-rig">骨骼</span>` : ''}
               ${files.multiview ? `<span class="badge b-mv">4视图</span>` : ''}
               ${(a.interactive || a.interaction) ? `<span class="badge b-anim">可互动</span>` : ''}
               ${((a.pbr_channels && a.pbr_channels.length > 0) || (a.tags || []).includes('PBR')) ? `<span class="badge b-pbr">PBR</span>` : ''}
@@ -1117,8 +1317,8 @@
             <p class="card-sub">${a.style_label || a.style || ''} · ${a.category_label || a.category || ''}</p>
             <div class="card-tags">${(a.tags || []).slice(0, 4).map((t) => `<span class="tag">#${t}</span>`).join('')}</div>
             <div class="card-meta">
-              <span>${s.triangles ? `${fmtNum(s.triangles)} tris` : '待生成'}${a.real_height_m ? ` · ${a.real_height_m}m` : ''}</span>
-              <span>${fmtBytes(s.web_size_bytes)}</span>
+              <span>${s.triangles ? `${fmtNum(s.triangles)} tris` : (a.rigged ? `骨骼 ${a.skeleton_bones || s.skeleton_bones || ''} 根` : (files.iki ? 'Live2D 皮套' : '待生成'))}${a.real_height_m ? ` · ${a.real_height_m}m` : ''}</span>
+              <span>${fmtBytes(s.web_size_bytes || s.iki_size_bytes)}</span>
             </div>
           </div>
         `;
@@ -1164,6 +1364,57 @@
         }
       }
     };
+    document.getElementById('btn-skeleton').onclick = () => {
+      state.showSkeleton = !state.showSkeleton;
+      document.getElementById('btn-skeleton').classList.toggle('active', state.showSkeleton);
+      if (skeletonHelper) skeletonHelper.visible = state.showSkeleton;
+    };
+    document.getElementById('btn-rig-anim').onclick = () => {
+      state.rigAnim = !state.rigAnim;
+      document.getElementById('btn-rig-anim').classList.toggle('active', state.rigAnim);
+      if (interactActions.length) {
+        for (const act of interactActions) {
+          if (state.rigAnim) { act.paused = false; if (!act.isRunning()) act.reset().play(); }
+          else act.paused = true;
+        }
+      } else if (!state.rigAnim) {
+        for (const { bone, restQuat } of riggedBones) bone.quaternion.copy(restQuat);
+      }
+    };
+    document.getElementById('btn-iki-idle').onclick = (e) => {
+      state.ikiIdle = !state.ikiIdle;
+      e.target.classList.toggle('active', state.ikiIdle);
+    };
+    document.getElementById('btn-iki-gaze').onclick = (e) => {
+      state.ikiGaze = !state.ikiGaze;
+      e.target.classList.toggle('active', state.ikiGaze);
+    };
+    document.getElementById('btn-iki-talk').onclick = (e) => {
+      state.ikiTalk = !state.ikiTalk;
+      e.target.classList.toggle('active', state.ikiTalk);
+      if (!state.ikiTalk && ikiPlayer) {
+        try { ikiPlayer.setParameter('ParamMouthOpenY', 0); ikiPlayer.setParameter('MouthOpen', 0); } catch {}
+      }
+    };
+    document.getElementById('btn-iki-reset').onclick = () => {
+      state.ikiPointerX = 0; state.ikiPointerY = 0; state.ikiTalk = false;
+      document.getElementById('btn-iki-talk').classList.remove('active');
+      if (ikiPlayer) {
+        try {
+          ikiPlayer.setParameter('ParamAngleX', 0);
+          ikiPlayer.setParameter('ParamAngleY', 0);
+          ikiPlayer.setParameter('ParamEyeBallX', 0);
+          ikiPlayer.setParameter('ParamEyeBallY', 0);
+          ikiPlayer.setParameter('ParamMouthOpenY', 0);
+        } catch {}
+      }
+    };
+    document.getElementById('iki-view').addEventListener('pointermove', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      state.ikiPointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      state.ikiPointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    });
     document.getElementById('btn-autorotate').onclick = (e) => {
       state.autoRotate = !state.autoRotate;
       e.target.classList.toggle('active', state.autoRotate);
