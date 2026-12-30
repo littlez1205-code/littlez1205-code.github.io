@@ -28,7 +28,8 @@
     "multiview_size_bytes": 1757186,
     "web_size_bytes": 1111408,
     "raw_size_bytes": 2848020,
-    "skeleton_bones": 52
+    "skeleton_bones": 52,
+    "real_height_m": 1.65
   },
   "notes": "v3.0 3D 可动角色实测：TRELLIS.2-4B + SkinTokens 自动绑骨",
   "rig_engine": "SkinTokens",
@@ -40,5 +41,7 @@
     "baseColor",
     "metallicRoughness"
   ],
-  "raw_archive": "github-release:raw-assets/stylized_char_arcane_mage_raw.glb"
+  "raw_archive": "github-release:raw-assets/stylized_char_arcane_mage_raw.glb",
+  "real_height_m": 1.65,
+  "pivot": "bottom_center"
 }

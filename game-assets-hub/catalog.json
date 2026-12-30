@@ -1,9 +1,9 @@
 {
   "project": "game-assets-hub",
   "schema_version": 2,
-  "updated_at": "2026-12-30T00:52:51Z",
+  "updated_at": "2026-12-30T02:01:04Z",
   "total_assets": 5,
-  "total_web_bytes": 8933496,
+  "total_web_bytes": 11411776,
   "assets": [
     {
       "id": "stylized_char_arcane_mage",
@@ -35,7 +35,8 @@
         "multiview_size_bytes": 1757186,
         "web_size_bytes": 1111408,
         "raw_size_bytes": 2848020,
-        "skeleton_bones": 52
+        "skeleton_bones": 52,
+        "real_height_m": 1.65
       },
       "notes": "v3.0 3D 可动角色实测：TRELLIS.2-4B + SkinTokens 自动绑骨",
       "rig_engine": "SkinTokens",
@@ -48,6 +49,8 @@
         "metallicRoughness"
       ],
       "raw_archive": "github-release:raw-assets/stylized_char_arcane_mage_raw.glb",
+      "real_height_m": 1.65,
+      "pivot": "bottom_center",
       "has_3d": true,
       "has_iki": false,
       "has_multiview": true,
@@ -72,14 +75,22 @@
       "prompt_image": "Single anime VTuber character bust-up upper body portrait facing strictly straight-on forward symmetrically, cute young fantasy star-witch girl with silver-lavender shoulder-length hair, neat bangs clearly above eyebrows, distinct side locks and back hair, large sparkling violet eyes both wide open with clearly drawn lower lash lines, gentle neutral closed-lip smile, wearing a dark indigo academy collar jacket with gold trim and small star ribbon, clean crisp anime lineart, flat cel shading, completely even studio lighting with zero harsh cast shadows, centered with generous margin, pure solid flat light gray background, Live2D avatar character sheet style, no hands covering face, no accessories blocking eyes, strictly NO text",
       "created_at": "2026-12-29",
       "files": {
-        "concept": "assets/avatar_2d_cyber_witch/concept.jpg"
+        "concept": "assets/avatar_2d_cyber_witch/concept.jpg",
+        "iki": "assets/avatar_2d_cyber_witch/avatar.iki"
       },
       "stats": {
-        "concept_size_bytes": 1818761
+        "concept_size_bytes": 1818761,
+        "iki_size_bytes": 2478280,
+        "layer_count": 20,
+        "mapped_roles": 17
       },
       "notes": "v3.0 2D 皮套实测：Nano Banana 3 + See-through 23层PSD + Iki 自动绑骨",
+      "has_iki": true,
+      "generator": "Google Flow (Nano Banana 3) + Colab L4 See-through (23-layer PSD) + Iki Auto-Rig",
+      "engine_used": "seethrough+iki",
+      "license": "Apache-2.0 (See-through) + MIT (Iki)",
+      "raw_archive": "github-release:raw-assets/avatar_2d_cyber_witch_layers.psd",
       "has_3d": false,
-      "has_iki": false,
       "has_multiview": false,
       "has_concept": true,
       "has_interaction": false,
