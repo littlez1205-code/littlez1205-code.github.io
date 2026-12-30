@@ -1,10 +1,90 @@
 {
   "project": "game-assets-hub",
   "schema_version": 2,
-  "updated_at": "2026-12-29T09:48:17Z",
-  "total_assets": 3,
-  "total_web_bytes": 7822088,
+  "updated_at": "2026-12-30T00:52:51Z",
+  "total_assets": 5,
+  "total_web_bytes": 8933496,
   "assets": [
+    {
+      "id": "stylized_char_arcane_mage",
+      "title": "奥术少女法师",
+      "name_en": "Stylized Fantasy Arcane Mage",
+      "category": "character",
+      "category_label": "角色",
+      "style": "stylized_fantasy",
+      "style_label": "风格化奇幻",
+      "tags": [
+        "角色",
+        "A-Pose",
+        "骨骼",
+        "多视角",
+        "PBR"
+      ],
+      "input_mode": "multiview_4",
+      "rigged": true,
+      "prompt_image": "Isolated single stylized fantasy young female arcane mage full body standing upright in a clean symmetrical A-pose, arms relaxed angled 45 degrees downward away from body with open fingers, feet shoulder-width apart, wearing fitted navy blue and gold embroidered adventurer tunic, brown leather belt with pouches, short shoulder cape, fitted trousers and brown leather boots, chestnut short bob hair, completely opaque matte PBR materials, no flowing floor-length skirt, no transparent glass, centered full body head to toe without cropping, pure solid neutral light gray studio background, bright even diffuse studio lighting with no harsh shadows, stylized 3D game character concept art, crisp clean silhouette",
+      "prompt_multiview": "2x2 orthographic turnaround character-sheet grid of the EXACT same stylized fantasy young female arcane mage in symmetrical A-pose from the reference image: top-left straight-on front view, top-right 90-degree right side profile, bottom-left 180-degree back view showing short cape and boots, bottom-right 270-degree left side profile. Identical scale, proportions, colors, and alignment across all four quadrants, centered with comfortable margin, pure solid flat neutral light gray background, uniform flat diffuse lighting, zero ground shadows, strictly NO text, NO labels, NO letters, NO arrows, NO borders, NO dividing lines",
+      "created_at": "2026-12-29",
+      "files": {
+        "model_web": "assets/stylized_char_arcane_mage/model_web.glb",
+        "concept": "assets/stylized_char_arcane_mage/concept.jpg",
+        "multiview": "assets/stylized_char_arcane_mage/multiview.jpg"
+      },
+      "stats": {
+        "concept_size_bytes": 1634219,
+        "multiview_size_bytes": 1757186,
+        "web_size_bytes": 1111408,
+        "raw_size_bytes": 2848020,
+        "skeleton_bones": 52
+      },
+      "notes": "v3.0 3D 可动角色实测：TRELLIS.2-4B + SkinTokens 自动绑骨",
+      "rig_engine": "SkinTokens",
+      "skeleton_bones": 52,
+      "generator": "Google Flow (Nano Banana 3) + TRELLIS.2-4B (512, 2048px PBR) + SkinTokens Auto-Rig",
+      "engine_used": "trellis2+skintokens",
+      "license": "MIT (TRELLIS.2-4B + SkinTokens)",
+      "pbr_channels": [
+        "baseColor",
+        "metallicRoughness"
+      ],
+      "raw_archive": "github-release:raw-assets/stylized_char_arcane_mage_raw.glb",
+      "has_3d": true,
+      "has_iki": false,
+      "has_multiview": true,
+      "has_concept": true,
+      "has_interaction": false
+    },
+    {
+      "id": "avatar_2d_cyber_witch",
+      "title": "星灵见习魔女",
+      "name_en": "Star Apprentice Witch VTuber Avatar",
+      "category": "avatar_2d",
+      "category_label": "2D皮套",
+      "style": "anime",
+      "style_label": "二次元",
+      "tags": [
+        "Live2D",
+        "皮套",
+        "Iki",
+        "二次元"
+      ],
+      "input_mode": "single_image",
+      "prompt_image": "Single anime VTuber character bust-up upper body portrait facing strictly straight-on forward symmetrically, cute young fantasy star-witch girl with silver-lavender shoulder-length hair, neat bangs clearly above eyebrows, distinct side locks and back hair, large sparkling violet eyes both wide open with clearly drawn lower lash lines, gentle neutral closed-lip smile, wearing a dark indigo academy collar jacket with gold trim and small star ribbon, clean crisp anime lineart, flat cel shading, completely even studio lighting with zero harsh cast shadows, centered with generous margin, pure solid flat light gray background, Live2D avatar character sheet style, no hands covering face, no accessories blocking eyes, strictly NO text",
+      "created_at": "2026-12-29",
+      "files": {
+        "concept": "assets/avatar_2d_cyber_witch/concept.jpg"
+      },
+      "stats": {
+        "concept_size_bytes": 1818761
+      },
+      "notes": "v3.0 2D 皮套实测：Nano Banana 3 + See-through 23层PSD + Iki 自动绑骨",
+      "has_3d": false,
+      "has_iki": false,
+      "has_multiview": false,
+      "has_concept": true,
+      "has_interaction": false,
+      "rigged": false
+    },
     {
       "id": "stylized_prop_spell_tome",
       "title": "符文魔法书",

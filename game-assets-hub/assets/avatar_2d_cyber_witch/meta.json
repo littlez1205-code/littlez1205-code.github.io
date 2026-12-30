@@ -1,0 +1,25 @@
+{
+  "id": "avatar_2d_cyber_witch",
+  "title": "星灵见习魔女",
+  "name_en": "Star Apprentice Witch VTuber Avatar",
+  "category": "avatar_2d",
+  "category_label": "2D皮套",
+  "style": "anime",
+  "style_label": "二次元",
+  "tags": [
+    "Live2D",
+    "皮套",
+    "Iki",
+    "二次元"
+  ],
+  "input_mode": "single_image",
+  "prompt_image": "Single anime VTuber character bust-up upper body portrait facing strictly straight-on forward symmetrically, cute young fantasy star-witch girl with silver-lavender shoulder-length hair, neat bangs clearly above eyebrows, distinct side locks and back hair, large sparkling violet eyes both wide open with clearly drawn lower lash lines, gentle neutral closed-lip smile, wearing a dark indigo academy collar jacket with gold trim and small star ribbon, clean crisp anime lineart, flat cel shading, completely even studio lighting with zero harsh cast shadows, centered with generous margin, pure solid flat light gray background, Live2D avatar character sheet style, no hands covering face, no accessories blocking eyes, strictly NO text",
+  "created_at": "2026-12-29",
+  "files": {
+    "concept": "assets/avatar_2d_cyber_witch/concept.jpg"
+  },
+  "stats": {
+    "concept_size_bytes": 1818761
+  },
+  "notes": "v3.0 2D 皮套实测：Nano Banana 3 + See-through 23层PSD + Iki 自动绑骨"
+}
