@@ -1,9 +1,9 @@
 {
   "project": "game-assets-hub",
   "schema_version": 2,
-  "updated_at": "2026-12-30T06:02:04Z",
+  "updated_at": "2026-12-30T06:13:42Z",
   "total_assets": 5,
-  "total_web_bytes": 12286984,
+  "total_web_bytes": 12200161,
   "assets": [
     {
       "id": "stylized_char_arcane_mage",
@@ -82,13 +82,13 @@
       },
       "stats": {
         "concept_size_bytes": 1818761,
-        "iki_size_bytes": 2478280,
+        "iki_size_bytes": 2391457,
         "layer_count": 20,
         "mapped_roles": 17
       },
       "notes": "v3.0 2D 皮套实测：Nano Banana 3 + See-through 23层PSD + Iki 自动绑骨",
       "has_iki": true,
-      "generator": "Google Flow (Nano Banana 3) + Colab L4 See-through (23-layer PSD) + Iki Auto-Rig",
+      "generator": "Google Flow (Nano Banana 3) + See-through (1024px Defringed 20-layer PSD) + Iki Auto-Rig",
       "engine_used": "seethrough+iki",
       "license": "Apache-2.0 (See-through) + MIT (Iki)",
       "raw_archive": "github-release:raw-assets/avatar_2d_cyber_witch_layers.psd",
