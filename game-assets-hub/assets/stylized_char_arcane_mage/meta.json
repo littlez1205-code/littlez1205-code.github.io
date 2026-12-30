@@ -26,20 +26,22 @@
   "stats": {
     "concept_size_bytes": 1634219,
     "multiview_size_bytes": 1757186,
-    "web_size_bytes": 1111408,
-    "raw_size_bytes": 2848020,
+    "web_size_bytes": 1986616,
+    "raw_size_bytes": 4252436,
     "skeleton_bones": 52,
     "real_height_m": 1.65
   },
   "notes": "v3.0 3D 可动角色实测：TRELLIS.2-4B + SkinTokens 自动绑骨",
   "rig_engine": "SkinTokens",
   "skeleton_bones": 52,
-  "generator": "Google Flow (Nano Banana 3) + TRELLIS.2-4B (512, 2048px PBR) + SkinTokens Auto-Rig",
-  "engine_used": "trellis2+skintokens",
+  "generator": "Google Flow (Nano Banana 3) + TRELLIS.2-4B (v4.0 Cascade + 2048px PBR + Normal/AO Bake) + SkinTokens 52-Bone Auto-Rig",
+  "engine_used": "trellis2+bpy+skintokens",
   "license": "MIT (TRELLIS.2-4B + SkinTokens)",
   "pbr_channels": [
     "baseColor",
-    "metallicRoughness"
+    "metallicRoughness",
+    "normal",
+    "occlusion"
   ],
   "raw_archive": "github-release:raw-assets/stylized_char_arcane_mage_raw.glb",
   "real_height_m": 1.65,

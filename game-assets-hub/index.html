@@ -729,6 +729,25 @@
       gridHelper = new THREE.GridHelper(6, 12, 0x334155, 0x1e293b);
       scene.add(gridHelper);
 
+      // Soft radial contact shadow disc so grounded models never appear floating
+      const shadowCanvas = document.createElement('canvas');
+      shadowCanvas.width = 256; shadowCanvas.height = 256;
+      const sctx = shadowCanvas.getContext('2d');
+      const sgrad = sctx.createRadialGradient(128, 128, 10, 128, 128, 120);
+      sgrad.addColorStop(0, 'rgba(0,0,0,0.48)');
+      sgrad.addColorStop(0.55, 'rgba(0,0,0,0.18)');
+      sgrad.addColorStop(1, 'rgba(0,0,0,0)');
+      sctx.fillStyle = sgrad;
+      sctx.fillRect(0, 0, 256, 256);
+      const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+      const shadowMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 2.2),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+      );
+      shadowMesh.rotation.x = -Math.PI / 2;
+      shadowMesh.position.y = 0.002;
+      scene.add(shadowMesh);
+
       const ro = new ResizeObserver(resizeViewer);
       ro.observe(canvasContainer);
       resizeViewer();
@@ -746,14 +765,18 @@
             if (state.rigAnim && riggedBones.length > 0 && !interactActions.length) {
               state.rigTime += dt;
               const t = state.rigTime;
+              const breath = Math.sin(t * 1.9);
               for (const entry of riggedBones) {
                 const { bone, restQuat, role } = entry;
                 const euler = new THREE.Euler(0, 0, 0);
-                if (role === 'spine') euler.set(Math.sin(t * 2.0) * 0.05, Math.sin(t * 1.1) * 0.06, 0);
-                else if (role === 'head') euler.set(Math.sin(t * 1.5) * 0.09, Math.sin(t * 0.9) * 0.22, Math.sin(t * 1.2) * 0.06);
-                else if (role === 'arm_l') euler.set(Math.sin(t * 1.6) * 0.14, 0, Math.sin(t * 1.6) * 0.10 + 0.08);
-                else if (role === 'arm_r') euler.set(-Math.sin(t * 1.6) * 0.14, 0, -Math.sin(t * 1.6) * 0.10 - 0.08);
-                else if (role === 'generic') euler.set(Math.sin(t * 1.4) * 0.03, 0, Math.cos(t * 1.1) * 0.02);
+                if (role === 'hips') euler.set(0, Math.sin(t * 0.7) * 0.03, Math.sin(t * 0.85) * 0.02);
+                else if (role === 'spine') euler.set(breath * 0.028, Math.sin(t * 0.75) * 0.03, 0);
+                else if (role === 'head') euler.set(Math.sin(t * 1.1) * 0.045, Math.sin(t * 0.65) * 0.14, Math.sin(t * 0.8) * 0.03);
+                else if (role === 'arm_l') euler.set(0.06 + breath * 0.02, 0.04, 0.42 + Math.sin(t * 1.3) * 0.03);
+                else if (role === 'arm_r') euler.set(0.06 - breath * 0.02, -0.04, -0.42 - Math.sin(t * 1.3) * 0.03);
+                else if (role === 'forearm_l') euler.set(-0.22 - breath * 0.03, 0, 0.08);
+                else if (role === 'forearm_r') euler.set(-0.22 - breath * 0.03, 0, -0.08);
+                else if (role === 'generic') euler.set(Math.sin(t * 1.4) * 0.025, 0, Math.cos(t * 1.1) * 0.015);
                 const dq = new THREE.Quaternion().setFromEuler(euler);
                 bone.quaternion.copy(restQuat).multiply(dq);
               }
@@ -987,10 +1010,13 @@
                 seenBones.add(b);
                 const nm = (b.name || '').toLowerCase();
                 let role = 'none';
-                if (/head|neck/.test(nm)) role = 'head';
-                else if (/spine|chest|torso|upper/.test(nm)) role = 'spine';
-                else if (/left.*arm|l_arm|arm_l|leftshoulder|leftupper/.test(nm)) role = 'arm_l';
-                else if (/right.*arm|r_arm|arm_r|rightshoulder|rightupper/.test(nm)) role = 'arm_r';
+                if (/^(hips|pelvis|root)$/.test(nm)) role = 'hips';
+                else if (/^(head|neck)$|head|neck/.test(nm)) role = 'head';
+                else if (/^(spine|spine1|spine2|chest|torso)$|spine|chest|torso|upper/.test(nm)) role = 'spine';
+                else if (/leftforearm|l_forearm|forearm_l/.test(nm)) role = 'forearm_l';
+                else if (/rightforearm|r_forearm|forearm_r/.test(nm)) role = 'forearm_r';
+                else if (/^(leftarm|leftupperarm)$|left.*arm|l_arm|arm_l/.test(nm)) role = 'arm_l';
+                else if (/^(rightarm|rightupperarm)$|right.*arm|r_arm|arm_r/.test(nm)) role = 'arm_r';
                 if (role !== 'none') riggedBones.push({ bone: b, restQuat: b.quaternion.clone(), role });
               }
             }
@@ -1037,9 +1063,15 @@
           }
 
           const fitBox = new THREE.Box3().setFromObject(root);
+          const fitSize = fitBox.getSize(new THREE.Vector3());
           const fitCenter = fitBox.getCenter(new THREE.Vector3());
-          defaultTarget.copy(fitCenter);
-          defaultCamPos.set(fitCenter.x + 2.1, fitCenter.y + 1.35, fitCenter.z + 2.3);
+          const isTallChar = fitSize.y > fitSize.x * 1.35;
+          defaultTarget.set(fitCenter.x, isTallChar ? fitCenter.y + fitSize.y * 0.08 : fitCenter.y, fitCenter.z);
+          if (isTallChar) {
+            defaultCamPos.set(fitCenter.x + 1.05, fitCenter.y + 0.35, fitCenter.z + 2.55);
+          } else {
+            defaultCamPos.set(fitCenter.x + 2.1, fitCenter.y + 1.35, fitCenter.z + 2.3);
+          }
           resetCamera();
           resizeViewer();
           viewerStatus.style.display = 'none';
